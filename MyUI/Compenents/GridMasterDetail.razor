@@ -1,0 +1,53 @@
+﻿@if (StokListSecilen.Count > 0) {
+    <div style="margin-left:10px;">
+        <DxGrid Data="StokListSecilen" PageSize="5">
+            <Columns>
+                <DxGridDataColumn FieldName="StokKodu" DisplayFormat="d" />
+                <DxGridDataColumn FieldName="StokAdi" Width="40%" />
+                <DxGridDataColumn FieldName="Miktar" Width="60px" /> 
+                <DxGridDataColumn FieldName="Beden" Width="60px" /> 
+
+                <DxGridDataColumn FieldName="StokKodu" Caption="Sec" AllowSort="false" Width="100">
+                    <CellDisplayTemplate Context="gridCellContext">
+                        <button class="btn btn-info grid-btn-link" @onclick="() => BtnStok_Sec( gridCellContext )"><span>Sec</span></button>
+                    </CellDisplayTemplate>
+                </DxGridDataColumn>
+            </Columns>
+        </DxGrid>
+    </div>
+}
+
+@code {
+    [Parameter] public PlanlananStokModel PlanModel { get; set; } 
+    [Parameter] public IstasyonTakipStokHareket Model { get; set; }
+    [Parameter] public List<ReceteStok> StokListModel { get; set; }
+    [Parameter] public List<ReceteStok> StokListSecilen { get; set; }
+    [Parameter] public Action<Guid?,Guid?,ReceteStok> StokSecEvent { get; set; }
+
+    protected override async Task OnInitializedAsync() {
+        StokListSecilen = StokListModel.Where(c => c.RcDId == PlanModel.RcDId).ToList();
+    } 
+    void BtnStok_Sec(GridDataColumnCellDisplayTemplateContext ctx ) {
+        string stokadi = "";
+        ReceteStok stk =ctx.DataItem as ReceteStok;
+        //foreach (var item in StokListSecilen) {
+        //    if (item.StokKodu==stokkodu) {
+        //        stokadi = item.StokAdi;
+        //        stk = item.Clone();
+        //    }
+        //} 
+        StokSecEvent.Invoke(PlanModel.UrIId,PlanModel.UrSTId, stk);
+    }
+    
+    void BtnStok_Sec2(string stokkodu ) {
+        string stokadi = "";
+        ReceteStok stk;
+        foreach (var item in StokListSecilen) {
+            if (item.StokKodu==stokkodu) {
+                stokadi = item.StokAdi;
+                stk = item.Clone();
+            }
+        } 
+        //StokSecEvent.Invoke(PlanModel.UrSTId, stokkodu, stokadi);
+    }
+}

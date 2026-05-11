@@ -1,0 +1,292 @@
+﻿@inherits BasePage
+@inject IUretimKontrolService _srv
+@if (!ShowPopup)
+{
+
+}
+else if (IsLoaded)
+{
+    <MyCircleLoading />
+}
+else
+{
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Mamul Giriş" OkButtonText="Onay" CancelButtonText="Çıkış"
+              WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="410" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <div>
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Kodu" Text="@TakipHareket.StokKodu"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Adi" Text="@TakipHareket.StokAdi"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBoxDouble Caption="@OlcumDegeriAdi1" Maske="N2" @bind-Value="_olcumDegeri"></MyTextBoxDouble>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBox Caption="" Enabled=false CaptionVisible=true @bind-Value="_olcumDegeriAraligi1"></MyTextBox>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBoxDouble Caption="@OlcumDegeriAdi2" Maske="N2" @bind-Value="_olcumDegeri2"></MyTextBoxDouble>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBox Caption="" Enabled=false CaptionVisible=true @bind-Value="_olcumDegeriAraligi2"></MyTextBox>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBoxDouble Caption="@OlcumDegeriAdi3" Maske="N2" @bind-Value="_olcumDegeri3"></MyTextBoxDouble>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBox Caption="" Enabled=false CaptionVisible=true @bind-Value="_olcumDegeriAraligi3"></MyTextBox>
+                    </DxFormLayoutItem>
+
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBoxDouble Caption="@OlcumDegeriAdi4" Maske="N2" @bind-Value="_olcumDegeri4"></MyTextBoxDouble>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBox Caption="" Enabled=false CaptionVisible=true @bind-Value="_olcumDegeriAraligi4"></MyTextBox>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBoxDouble Caption="@OlcumDegeriAdi5" Maske="N2" @bind-Value="_olcumDegeri5"></MyTextBoxDouble>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="6">
+                        <MyTextBox Caption="" Enabled=false CaptionVisible=true @bind-Value="_olcumDegeriAraligi5"></MyTextBox>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBox Caption="Açıklama" @bind-Value="_aciklama"></MyTextBox>
+                    </DxFormLayoutItem>
+                </DxFormLayout>
+            </div>
+        </PageContent>
+
+    </MyWindow>
+}
+@code {
+
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public IstasyonTakipHareket TakipHareket { get; set; }
+    [Parameter]
+    public string OlcumDegeriAdi1 { get; set; }
+    [Parameter]
+    public string OlcumDegeriAdi2 { get; set; }
+    [Parameter]
+    public string OlcumDegeriAdi3 { get; set; }
+    [Parameter]
+    public string OlcumDegeriAdi4 { get; set; }
+    [Parameter]
+    public string OlcumDegeriAdi5 { get; set; }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup
+    {
+        get => _ShowPopup;
+        set
+        {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    UretimKontrol mdl;
+    bool kaydetButonuGoster = true;
+    public double _olcumDegeri { get; set; }
+    public double _olcumDegeri2 { get; set; }
+    public double _olcumDegeri3 { get; set; }
+    public double _olcumDegeri4 { get; set; }
+    public double _olcumDegeri5 { get; set; }
+
+    public string _olcumDegeriAraligi1 { get; set; }
+    public string _olcumDegeriAraligi2 { get; set; }
+    public string _olcumDegeriAraligi3 { get; set; }
+    public string _olcumDegeriAraligi4 { get; set; }
+    public string _olcumDegeriAraligi5 { get; set; }
+    public string _aciklama { get; set; }
+    public string _FisTuru = "OlcumGiris";
+
+    string windowWidth = "90%";
+    string pageHeader = "Ölçüm Giriş";
+    string pageHeight = "350";
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsMobile)
+        {
+            windowWidth = "95%";
+        }
+        else
+        {
+            windowWidth = "600";
+        }
+    }
+    bool refreshData = true;
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            mdl = new UretimKontrol();
+            mdl.Turu = _FisTuru;
+            _olcumDegeri = 0;
+            _aciklama = "";
+
+        }
+        if (!ShowPopup)
+        {
+            if (TakipHareket != null)
+            {
+                if (TakipHareket.OlcumDegeriMin != null)
+                {
+                    _olcumDegeriAraligi1 = TakipHareket.OlcumDegeriMin.ToString();
+                }
+                if (TakipHareket.OlcumDegeriMax != null)
+                {
+                    _olcumDegeriAraligi1 = _olcumDegeriAraligi1 + " - " + TakipHareket.OlcumDegeriMax.ToString();
+                }
+
+                if (TakipHareket.OlcumDegeriMin2 != null)
+                {
+                    _olcumDegeriAraligi2 = TakipHareket.OlcumDegeriMin2.ToString();
+                }
+                if (TakipHareket.OlcumDegeriMax2 != null)
+                {
+                    _olcumDegeriAraligi2 = _olcumDegeriAraligi2 + " - " + TakipHareket.OlcumDegeriMax2.ToString();
+                }
+
+                if (TakipHareket.OlcumDegeriMin3 != null)
+                {
+                    _olcumDegeriAraligi3 = TakipHareket.OlcumDegeriMin3.ToString();
+                }
+                if (TakipHareket.OlcumDegeriMax3 != null)
+                {
+                    _olcumDegeriAraligi3 = _olcumDegeriAraligi3 + " - " + TakipHareket.OlcumDegeriMax3.ToString();
+                }
+
+                if (TakipHareket.OlcumDegeriMin4 != null)
+                {
+                    _olcumDegeriAraligi4 = TakipHareket.OlcumDegeriMin4.ToString();
+                }
+                if (TakipHareket.OlcumDegeriMax4 != null)
+                {
+                    _olcumDegeriAraligi4 = _olcumDegeriAraligi4 + " - " + TakipHareket.OlcumDegeriMax4.ToString();
+                }
+
+                if (TakipHareket.OlcumDegeriMin5 != null)
+                {
+                    _olcumDegeriAraligi5 = TakipHareket.OlcumDegeriMin5.ToString();
+                }
+                if (TakipHareket.OlcumDegeriMax5 != null)
+                {
+                    _olcumDegeriAraligi5 = _olcumDegeriAraligi5 + " - " + TakipHareket.OlcumDegeriMax5.ToString();
+                }
+            }
+
+            IsLoaded = true;
+            refreshData = true;
+            return;
+        }
+        if (refreshData)
+        {
+            IsLoaded = true;
+            // Bagla();
+            refreshData = false;
+            IsLoaded = false;
+            this.StateHasChanged();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!ShowPopup) return;
+        mdl.Turu = _FisTuru.ToString();
+        base.OnParametersSet();
+    }
+    async void WindowButtonClick(bool OkOrCancel)
+    {
+        if (OkOrCancel)
+        {
+            await Kaydet();
+        }
+        else
+        {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click()
+    {
+        await Kaydet();
+    }
+    private async Task Kaydet()
+    {
+        AktarRowa();
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin)
+        {
+            var mdl1 = mdl.Clone();
+            mdl1.Id = MyGuid.NewGuid();
+            mdl1.HataliGiris = true;
+            var rs1 = _srv.SaveUretimKontrol(mdl1);
+            if (!rs1.Success)
+            {
+                MesajBilgi(rs1.Message);
+            }
+            return;
+        }
+        var rs = _srv.SaveUretimKontrol(mdl);
+        if (!rs.Success)
+        {
+            MesajBilgi(rs.Message);
+            return;
+        }
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol()
+    {
+
+        if (_olcumDegeri < TakipHareket.OlcumDegeriMin || _olcumDegeri > TakipHareket.OlcumDegeriMax)
+        {
+            MesajBilgi("Ölçüm degeri 1 belirtilen aralık dışında..");
+            return false;
+        }
+        if (_olcumDegeri2 < TakipHareket.OlcumDegeriMin2 || _olcumDegeri2 > TakipHareket.OlcumDegeriMax2)
+        {
+            MesajBilgi("Ölçüm degeri 2 belirtilen aralık dışında..");
+            return false;
+        }
+        if (_olcumDegeri3 < TakipHareket.OlcumDegeriMin3 || _olcumDegeri3 > TakipHareket.OlcumDegeriMax3)
+        {
+            MesajBilgi("Ölçüm degeri 3 belirtilen aralık dışında..");
+            return false;
+        }
+        if (_olcumDegeri4 < TakipHareket.OlcumDegeriMin4 || _olcumDegeri4 > TakipHareket.OlcumDegeriMax4)
+        {
+            MesajBilgi("Ölçüm degeri 4 belirtilen aralık dışında..");
+            return false;
+        }
+        if (_olcumDegeri5 < TakipHareket.OlcumDegeriMin5 || _olcumDegeri5 > TakipHareket.OlcumDegeriMax5)
+        {
+            MesajBilgi("Ölçüm degeri 5 belirtilen aralık dışında..");
+            return false;
+        }
+        return true;//hata yoksa devam
+    }
+
+    void AktarRowa()
+    {
+        mdl.SetHareket(TakipHareket);
+        mdl.OlcumDegeri = _olcumDegeri;
+        mdl.OlcumDegeri2 = _olcumDegeri2;
+        mdl.OlcumDegeri3 = _olcumDegeri3;
+        mdl.OlcumDegeri4 = _olcumDegeri4;
+        mdl.OlcumDegeri5 = _olcumDegeri5;
+        mdl.Aciklama = _aciklama;
+        mdl.HataliGiris = false;
+        mdl.Tarih = DateTime.Now;
+        mdl.KayitEden = (string)PersonelManager?.KullaniciAdi?.ToString();
+        mdl.KayitTarihi = DateTime.Now;
+    }
+
+}

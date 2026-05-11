@@ -1,0 +1,245 @@
+﻿@inherits BasePage 
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="_ShowPopup"
+              PageHeader="@PageHeader"
+              OkButtonText="Onay"
+              WindowButtonClick="@WindowButtonClick"
+              Width="@windowWidth" Height="auto">
+        <PageContent>
+            <MyGridLayout RowCount="6" ColumnCount="6" ColumnWidths="@ColumnWidths()" RowHeights="@RowHeights( "30","20", "30" ,"30", "5" )">
+                <GridLayoutItems>
+                    <DxGridLayoutItem Row="0" Column="0" ColumnSpan="5">
+                        <Template>
+                            <DxTextBox @onkeydown="TxtAra_KeyDown" BindValueMode="BindValueMode.OnDelayedInput" InputDelay="0" CssClass="cw-320" @bind-Text="@Sorgu" ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"></DxTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="0" Column="5" ColumnSpan="1">
+                        <Template>
+                            <DxButton SizeMode="SizeMode.Medium" RenderStyle="ButtonRenderStyle.Success" Click="@BtnAra_Click"><span class="oi oi-magnifying-glass"></span>Kontrol</DxButton>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="1" Column="0" ColumnSpan="6">
+                        <Template>
+                            <hr>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="2" Column="0" ColumnSpan="3">
+                        <Template>
+                            <MyTextBox Caption="StokKodu" @bind-Value="@StokKodu" ReadOnly=true></MyTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="2" Column="3" ColumnSpan="3">
+                        <Template>
+                            <MyTextBox Caption="StokAdi" @bind-Value="@StokAdi" ReadOnly=true></MyTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="3" Column="0" ColumnSpan="3">
+                        <Template>
+                            <MyTextBoxDouble Caption="Miktar" @bind-Value="@CikisMiktar" ReadOnly=true></MyTextBoxDouble>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="3" Column="3" ColumnSpan="3">
+                        <Template>
+                            <MyTextBox Caption="Birimi" @bind-Value="@Birimi" ReadOnly=true></MyTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="4" Column="0" ColumnSpan="6">
+                        <Template>
+                            @sonokunan1
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="5" Column="0" ColumnSpan="6">
+                        <Template>
+                            <hr>
+                        </Template>
+                    </DxGridLayoutItem>
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+    </MyWindow>
+
+}
+
+@code {
+
+    string StokKodu = "";
+    string StokAdi = "";
+    string Birimi = "";
+    double CikisMiktar = 0;
+    string PageHeader = "Stok Kontrol";
+    [Parameter] public EventCallback<UretimStokFisHareket> SelectDataSuccess { get; set; }
+    [Parameter] public EventCallback<List<UretimStokFisHareket>> SelectDataListSuccess { get; set; }
+    [Parameter] public List<UretimStokFisHareket> Hareketler { get; set; }
+    private UretimStokFisHareket Model { get; set; }
+    private List<UretimStokFisHareket> Models { get; set; }
+    private UretimStokFisHareket? selectedModel;
+    string plasiyer = "";
+    bool yetkili = false;
+    string windowWidth = "650";
+    string sonokunan = "";
+    string sonokunan1 = "";
+    int count = 0;
+    protected override async Task OnInitializedAsync() {
+        if (Models == null) {
+            Models = new List<UretimStokFisHareket>();
+        }
+        if (IsMobile) {
+            windowWidth = "99%";
+        }
+        else {
+            windowWidth = "650";
+        }
+        IsLoaded = false;
+    }
+
+    private async Task GetDataList() {
+        if (Models == null) {
+            Models = new List<UretimStokFisHareket>();
+        }
+        sonokunan = Sorgu;
+        var sor = Sorgu.Split(":");
+        string stokkodu = "";
+        string parti = "";
+        string miktar1 = "";
+        string barguid = "";
+        double miktar = 0;
+        bool bulunamadi = true;
+        if (sor.Count() > 0) {
+            try {
+                stokkodu = sor[0];
+            } catch { }
+        }
+        if (sor.Count() > 1) {
+            try {
+                parti = sor[1];
+            } catch { }
+        }
+        if (sor.Count() > 2) {
+            try {
+                miktar1 = sor[2];
+                miktar = Convert.ToDouble(miktar1.Replace(".", ","));
+            } catch { }
+        }
+        if (sor.Count() > 3) {
+            try {
+                barguid = sor[3];
+            } catch { }
+        }
+        if (!string.IsNullOrEmpty(barguid)) {
+            // Önce tek satır eşleşmesi
+            foreach (var itm in Hareketler) {
+                if (itm.Kontrol == "" && itm.BarGui == barguid && itm.CikisMiktar == miktar) {
+                    itm.Kontrol = "OK";
+                    Model = itm.Clone();
+                    Models.Add(itm.Clone());
+                    bulunamadi = false;
+                }
+            }
+            // Bulunamazsa: aynı BarGui grubunun toplamı miktara eşit mi?
+            if (bulunamadi) {
+                var grp = Hareketler.Where(itm => itm.Kontrol == "" && itm.BarGui == barguid).ToList();
+                if (grp.Any() && Math.Abs(grp.Sum(x => x.CikisMiktar) - miktar) < 0.001) {
+                    foreach (var itm in grp) { itm.Kontrol = "OK"; Model = itm.Clone(); Models.Add(itm.Clone()); }
+                    bulunamadi = false;
+                }
+            }
+        }
+        else if (!string.IsNullOrEmpty(parti)) {
+            // Önce tek satır eşleşmesi
+            foreach (var itm in Hareketler) {
+                if (itm.Kontrol == "" && itm.StokKodu == stokkodu && itm.PartiNo == parti && itm.CikisMiktar == miktar) {
+                    itm.Kontrol = "OK";
+                    Model = itm.Clone();
+                    Models.Add(itm.Clone());
+                    bulunamadi = false;
+                }
+            }
+            // Bulunamazsa: aynı StokKodu+PartiNo grubunun toplamı miktara eşit mi?
+            if (bulunamadi) {
+                var grp = Hareketler.Where(itm => itm.Kontrol == "" && itm.StokKodu == stokkodu && itm.PartiNo == parti).ToList();
+                if (grp.Any() && Math.Abs(grp.Sum(x => x.CikisMiktar) - miktar) < 0.001) {
+                    foreach (var itm in grp) { itm.Kontrol = "OK"; Model = itm.Clone(); Models.Add(itm.Clone()); }
+                    bulunamadi = false;
+                }
+            }
+        }
+        else if (!string.IsNullOrEmpty(stokkodu)) {
+            // Önce tek satır eşleşmesi
+            foreach (var itm in Hareketler) {
+                if (itm.Kontrol == "" && itm.StokKodu == stokkodu && itm.CikisMiktar == miktar) {
+                    itm.Kontrol = "OK";
+                    Model = itm.Clone();
+                    Models.Add(itm.Clone());
+                    bulunamadi = false;
+                }
+            }
+            // Bulunamazsa: aynı StokKodu grubunun toplamı miktara eşit mi?
+            if (bulunamadi) {
+                var grp = Hareketler.Where(itm => itm.Kontrol == "" && itm.StokKodu == stokkodu).ToList();
+                if (grp.Any() && Math.Abs(grp.Sum(x => x.CikisMiktar) - miktar) < 0.001) {
+                    foreach (var itm in grp) { itm.Kontrol = "OK"; Model = itm.Clone(); Models.Add(itm.Clone()); }
+                    bulunamadi = false;
+                }
+            }
+        }
+        else {
+
+        }
+        if (Model != null) {
+            StokKodu = Model?.StokKodu;
+            StokAdi = Model?.StokAdi;
+            Birimi = Model?.Birimi;
+            CikisMiktar = miktar > 0 ? miktar : (double)Model?.CikisMiktar;
+        }
+        count = Models.Count;
+        sonokunan1 = "OK = " + count + " : " + sonokunan;
+
+        if (bulunamadi) {
+            MesajHataToast("Urun Bulunamadı");
+            this.StateHasChanged();
+        }
+        Sorgu = "";
+        Task.Delay(100).Wait();
+        Sorgu = "";
+        this.StateHasChanged();
+    }
+    private async void SelectData() {
+        if (Model == null) return;
+        if (Models.Count > 0) {
+            Model = new UretimStokFisHareket();
+            Sorgu = "";
+            //foreach (var item in Hareketler) { }
+            await SelectDataListSuccess.InvokeAsync(Models);
+            ShowPopup = false;
+            return;
+        }
+        else {
+            selectedModel = Model.Clone();
+            Model = new UretimStokFisHareket();
+            Sorgu = "";
+            selectedModel.Kontrol = "OK";
+            await SelectDataSuccess.InvokeAsync(selectedModel);
+            ShowPopup = false;
+        }
+    }
+    private async void CancelData() {
+        Model = new UretimStokFisHareket();
+        Sorgu = "";
+        ShowPopup = false;
+    }
+
+}
+<style>
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+</style>

@@ -1,0 +1,401 @@
+﻿
+<style>
+     
+    .card {
+        box-shadow: 0 1px 2.94px 0.06px rgba(4, 26, 55, 0.16);
+        margin-bottom: 30px;
+        transition: all 0.3s ease-in-out;
+    }
+
+        .card:hover {
+            box-shadow: 0 0 25px -5px #9e9c9e;
+        }
+
+        .card .card-header {
+            border-bottom: 0px solid #e2e5e8;
+            position: relative;
+        }
+
+            .card .card-header + .card-body {
+                padding-top: 0;
+            }
+
+            .card .card-header h5, .card .card-header .h5 {
+                margin-bottom: 0;
+                color: #222;
+                font-size: 14px;
+                font-weight: 700;
+                display: inline-block;
+                margin-right: 10px;
+                line-height: 1.1;
+                position: relative;
+            }
+
+            .card .card-header .card-header-right {
+                right: 10px;
+                top: 10px;
+                display: inline-block;
+                float: right;
+                padding: 0;
+                position: absolute;
+            }
+
+   
+
+    .card .card-header .card-header-right .dropdown-menu {
+        margin-top: 0;
+    }
+
+        .card .card-header .card-header-right .dropdown-menu li {
+            cursor: pointer;
+        }
+
+            .card .card-header .card-header-right .dropdown-menu li a {
+                font-size: 14px;
+                text-transform: capitalize;
+            }
+
+    .card .card-header .card-header-right .btn.dropdown-toggle {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        color: #888;
+    }
+
+        .card .card-header .card-header-right .btn.dropdown-toggle i {
+            margin-right: 0;
+        }
+
+        .card .card-header .card-header-right .btn.dropdown-toggle:after {
+            display: none;
+        }
+
+        .card .card-header .card-header-right .btn.dropdown-toggle:focus {
+            box-shadow: none;
+            outline: none;
+        }
+
+    .card .card-header .card-header-right .btn.dropdown-toggle {
+        border: none;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        width: 20px;
+        height: 20px;
+        right: 8px;
+        top: 8px;
+    }
+
+        .card .card-header .card-header-right .btn.dropdown-toggle.mobile-menu span {
+            background-color: #888;
+            height: 2px;
+            border-radius: 5px;
+        }
+
+            .card .card-header .card-header-right .btn.dropdown-toggle.mobile-menu span:after, .card .card-header .card-header-right .btn.dropdown-toggle.mobile-menu span:before {
+                border-radius: 5px;
+                height: 2px;
+                background-color: #888;
+            }
+
+    .card .card-header .card-header-right .nav-pills {
+        padding: 0;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .card .card-footer {
+        border-top: 1px solid #e2e5e8;
+        padding: 12px 25px;
+    }
+
+        .card .card-footer:not([class*="bg-"]) {
+            background: transparent;
+        }
+
+        .card .card-footer[class*="bg-"] {
+            border-top: none;
+        }
+
+    .card .card-block,
+    .card .card-body {
+        padding: 20px 25px;
+    }
+
+    .card.card-load {
+        position: relative;
+        overflow: hidden;
+    }
+
+        .card.card-load .card-loader {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            background-color: rgba(255, 255, 255, 0.7);
+            z-index: 999;
+        }
+
+            .card.card-load .card-loader i {
+                margin: 0 auto;
+                color: #4099ff;
+                font-size: 24px;
+                align-items: center;
+                display: flex;
+            }
+
+    .card.full-card {
+        z-index: 99999;
+        border-radius: 0;
+    }
+
+    .text-start {
+        text-align: left !important;
+    }
+
+    .text-end {
+        text-align: right !important;
+    }
+
+    .text-center {
+        text-align: center !important;
+    }
+
+    .text-decoration-none {
+        text-decoration: none !important;
+    }
+
+    .text-decoration-underline {
+        text-decoration: underline !important;
+    }
+
+    .text-decoration-line-through {
+        text-decoration: line-through !important;
+    }
+
+    .text-lowercase {
+        text-transform: lowercase !important;
+    }
+
+    .text-uppercase {
+        text-transform: uppercase !important;
+    }
+
+    .text-capitalize {
+        text-transform: capitalize !important;
+    }
+
+    .text-wrap {
+        white-space: normal !important;
+    }
+
+    .text-nowrap {
+        white-space: nowrap !important;
+    }
+
+    /* rtl:begin:remove */
+    .text-break {
+        word-wrap: break-word !important;
+        word-break: break-word !important;
+    }
+
+    /* rtl:end:remove */
+    .text-primary {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-primary-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-secondary {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-secondary-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-success {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-success-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-info {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-info-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-warning {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-warning-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-danger {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-danger-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-light {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-light-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-dark {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-dark-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-black {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-black-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-white {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-white-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-body {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-body-color-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-muted {
+        --bs-text-opacity: 1;
+        color: #6c757d !important;
+    }
+
+    .text-black-50 {
+        --bs-text-opacity: 1;
+        color: rgba(0, 0, 0, 0.5) !important;
+    }
+
+    .text-white-50 {
+        --bs-text-opacity: 1;
+        color: rgba(255, 255, 255, 0.5) !important;
+    }
+
+    .text-reset {
+        --bs-text-opacity: 1;
+        color: inherit !important;
+    }
+
+    .text-opacity-25 {
+        --bs-text-opacity: 0.25;
+    }
+
+    .text-opacity-50 {
+        --bs-text-opacity: 0.5;
+    }
+
+    .text-opacity-75 {
+        --bs-text-opacity: 0.75;
+    }
+
+    .text-opacity-100 {
+        --bs-text-opacity: 1;
+    }
+
+    .bg-primary {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-secondary {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-secondary-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-success {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-success-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-info {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-info-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-warning {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-warning-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-danger {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-light {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-dark {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-dark-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-black {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-black-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-white {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-white-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-body {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-body-bg-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-transparent {
+        --bs-bg-opacity: 1;
+        background-color: transparent !important;
+    }
+
+    .bg-opacity-10 {
+        --bs-bg-opacity: 0.1;
+    }
+
+    .bg-opacity-25 {
+        --bs-bg-opacity: 0.25;
+    }
+
+    .bg-opacity-50 {
+        --bs-bg-opacity: 0.5;
+    }
+
+    .bg-opacity-75 {
+        --bs-bg-opacity: 0.75;
+    }
+
+    .bg-opacity-100 {
+        --bs-bg-opacity: 1;
+    }
+
+    .bg-gradient {
+        background-image: var(--bs-gradient) !important;
+    }
+
+</style>
+
+<style type="text/css" media="screen and (max-width:575px)"> 
+        .card .card-header .card-header-right   {
+        display: none; 
+     }
+</style>
+
+ 
+    <div class="card text-white bg-primary ">
+        <div class="card-header">Header</div>
+        <div class="card-body">
+            <h5 class="card-title text-white">primary card title</h5>
+            <p class="card-text">Some quick example text to build on the card title and make up the bulk of the card's content.</p>
+        </div>
+    </div>
+ 
+
+@code {
+
+}

@@ -1,0 +1,144 @@
+@import url('open.iconic/font/css/open-iconic-bootstrap.min.css');
+
+html, body {
+    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
+}
+
+.valid.modified:not([type=checkbox]) {
+    outline: 1px solid #26b050;
+}
+
+.invalid {
+    outline: 1px solid red;
+}
+
+.validation-message {
+    color: red;
+}
+
+#blazor-error-ui {
+    background: lightyellow;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0, 0, 0, 0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+    #blazor-error-ui .dismiss {
+        cursor: pointer;
+        position: absolute;
+        right: 0.75rem;
+        top: 0.5rem;
+    }
+.dxbl-grid-focused-row {
+    color: white;
+    background-color: #5f368d;
+}
+/*#components-reconnect-modal {
+    display: flex !important;
+    opacity: 1 !important;
+    background-color: rgb(255 255 255 / 80%) !important;
+}
+
+    #components-reconnect-modal::before {
+        content: '';
+        width: 300px;
+        height: 65px;
+        background: #BDCBFF;
+        position: fixed;
+        top: 5%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: block;
+    }
+
+    #components-reconnect-modal h5 {
+        margin-top: 50px !important;
+        padding: .75rem 1.25rem;
+        width: 300px;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 1050;
+        color: #003494;
+        background-color: #BDCBFF;
+        box-shadow: 0px 10px 10px 0px hsl(0deg 0% 0% / 20%);
+    }
+
+    #components-reconnect-modal div {
+        border-color: rgb(0 52 148) rgb(89 127 222) rgb(161 180 235) !important;
+        margin: auto;
+        z-index: 1050;
+    }
+
+    #components-reconnect-modal h5 a {
+        color: #092464 !important;
+    }
+
+    #components-reconnect-modal button {
+        color: #515151;
+        padding: 4px 8px;
+        font-size: .875rem;
+        min-width: 64px;
+        box-sizing: border-box;
+        transition: background-color 250ms cubic-bezier(.4,0,.2,1) 0ms,box-shadow 250ms cubic-bezier(.4,0,.2,1) 0ms,border 250ms cubic-bezier(.4,0,.2,1) 0ms;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: .02857em;
+        text-transform: uppercase;
+        margin: auto !important;
+        background: rgb(46 121 232 / 28%);
+        z-index: 1500;
+        border: 0;
+    }*/
+/*
+#components-reconnect-modal {
+    display: none;
+    position: fixed;
+    top: 0px;
+    right: 0px;
+    bottom: 0px;
+    left: 0px;
+    z-index: 1000;
+    overflow: hidden;
+    background-color: rgb(245, 245, 245);
+    opacity: 0.8;
+    text-align: center;
+    font-weight: bold;
+}
+
+    #components-reconnect-modal.components-reconnect-show {
+        display: block;
+    }
+
+        #components-reconnect-modal.components-reconnect-show div.reconnecting {
+            display: block;
+        }
+
+div.reconnecting {
+    display: none;
+}
+
+#components-reconnect-modal.components-reconnect-failed {
+    display: block;
+}
+
+    #components-reconnect-modal.components-reconnect-failed div.failedToConnect {
+        display: block;
+    }
+
+div.failedToConnect {
+    display: none;
+}
+
+*/

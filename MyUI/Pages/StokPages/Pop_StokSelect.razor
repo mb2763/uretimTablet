@@ -1,0 +1,219 @@
+﻿@using My.Entities.Stoklar;
+@inherits BasePage
+@inject IStokService service
+
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="_ShowPopup"
+              PageHeader="@PageHeader"
+              OkButtonText="Seç"
+              WindowButtonClick="@WindowButtonClick"
+              Width="@windowWidth" Height="auto">
+        <PageContent>
+            <MyGridLayout RowCount="3" ColumnCount="6" ColumnWidths="@ColumnWidths()" RowHeights="@RowHeights( " 30", "*" , "20" )">
+                <GridLayoutItems>
+                    <DxGridLayoutItem Row="0" Column="0" ColumnSpan="3">
+                        <Template>
+                            <DxTextBox @onkeydown="TxtAra_KeyDown" BindValueMode="BindValueMode.OnDelayedInput" InputDelay="10" CssClass="cw-320" @bind-Text="Sorgu" ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"></DxTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="0" Column="3" ColumnSpan="1">
+                        <Template>
+                            <DxButton SizeMode="SizeMode.Medium" RenderStyle="ButtonRenderStyle.Success" Click="@BtnAra_Click"><span class="oi oi-magnifying-glass"></span> Ara</DxButton>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="1" Column="0" ColumnSpan="6">
+                        <Template>
+                            <div style="margin-top:5px ;overflow:scroll; height:65vh;">
+                                <DxGrid @ref="myGrid" Data="@data"
+                                        CssClass="w-100"
+                                        PagerVisible="false"
+                                @bind-PageSize="@PageSize"
+                                @bind-PageIndex="@ActivePageIndex"
+                                        LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                        LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                        FocusedRowEnabled="true"
+                                        FocusedRowChanged="Grid_FocusedRowChanged"
+                                        RowClick="Grid_RowClick"
+                                        RowDoubleClick="Grid_RowDoubleClick"
+                                        CustomizeElement="Grid_CustomizeElement"
+                                        ColumnResizeMode="GridColumnResizeMode.NextColumn"
+                                        AutoCollapseDetailRow="true"
+                                        DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                @oncontextmenu:preventDefault>
+                                    <Columns>
+                                        <DxGridDataColumn FieldName="StokKodu" MinWidth="60" />
+                                        <DxGridDataColumn FieldName="StokAdi" MinWidth="120" SortIndex="0" />
+                                        <DxGridDataColumn FieldName="Birim" Width="60" MinWidth="60" AllowSort="false" DisplayFormat="n2" />
+                                    </Columns>
+                              
+                                    <TotalSummary>
+                                        <DxGridSummaryItem SummaryType="GridSummaryItemType.Count" FieldName="CariUnvan" />
+                                    </TotalSummary>
+                                </DxGrid>
+                            </div>
+
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="2" Column="0" ColumnSpan="6">
+                        <Template>
+                            <DxPager NavigationMode="PagerNavigationMode.InputBox" SwitchToInputBoxButtonCount="5" PageCount="@PageCount" @bind-ActivePageIndex="@ActivePageIndex" />
+                            @*  @mesaj*@
+                        </Template>
+                    </DxGridLayoutItem>
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+    </MyWindow>
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi" />
+}
+
+@code {
+
+    const string GridKayitAdi = "Grid-StokSelect-Data";
+    string detailCssClass = "";
+    string PageHeader = "Stok Seç";
+
+
+    [Parameter] public EventCallback<MikroStok> SelectDataSuccess { get; set; }
+    private List<MikroStok> data { get; set; }
+    private MikroStok? aktifModel;
+    private MikroStok? selectedModel;
+
+    string plasiyer = "";
+    bool yetkili = false;
+    bool ShowPopupDetay = false;
+    string windowWidth = "650";
+    protected override async Task OnInitializedAsync() {
+
+        if (IsMobile) {
+            windowWidth = "99%";
+        }
+        else {
+            windowWidth = "650";
+        }
+        IsLoaded = false;
+    }
+
+ 
+    private void PageCountAyarla() {
+        if (data == null || data.Count == 0) {
+            PageCount = 0;
+            ActivePageIndex = 0;
+            return;
+        }
+        double _adet = Convert.ToDouble(data.Count);
+        double _size = Convert.ToDouble(PageSize);
+
+
+        double count = Math.Ceiling(_adet / _size);
+        PageCount = (int)count;
+        ActivePageIndex = 0;
+
+    }
+
+    private async void SelectData() {
+        if (aktifModel == null) return;
+        selectedModel = aktifModel.Clone();
+        data = new List<MikroStok> ();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+
+    }
+   
+    private async void CancelData() {
+       
+        data = new List<MikroStok> (); 
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+    private async void SelectDataBtn(MikroStok stk) {
+        if (stk == null) return;
+        selectedModel = stk.Clone();
+        data = new List<MikroStok>  ();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        aktifModel = e.DataItem as MikroStok;
+    }
+    private void Stack_Click(MikroStok e) {
+        aktifModel = e;
+    }
+
+
+
+    private string _aktifStokKodu = "";
+    private bool _selectImageActive { get; set; } = false;
+    private void ImageClick(MikroStok data) {
+        if (data == null) return;
+        var stokKodu = data.StokKodu.ToString();
+        var yol = Path.GetFullPath("wwwroot\\images\\stok\\") + $"{stokKodu}.webp";
+        var varmi = System.IO.File.Exists(yol);
+        if (!varmi) return;
+        _aktifStokKodu = stokKodu;
+        _selectImageActive = true;
+    }
+
+    private string GetIMageYol(MikroStok data) {
+        if (data == null) return "";
+        var stokKodu = data.StokKodu.ToString();
+        string emtyfile = $"/images/stok/Empty.jpg";
+        var yol = Path.GetFullPath("wwwroot\\images\\stok\\") + $"{stokKodu}.webp";
+        var varmi = System.IO.File.Exists(yol);
+        if (!varmi) {
+            return emtyfile;
+        }
+        return $"/images/stok/{stokKodu}.webp";
+    }
+
+
+    private void ImageClick2(GridDataColumnCellDisplayTemplateContext cnt) {
+        if (cnt == null) return;
+        var stokKodu = cnt.Value.ToString();
+        var yol = Path.GetFullPath("wwwroot\\images\\stok\\") + $"{stokKodu}.webp";
+        var varmi = System.IO.File.Exists(yol);
+        if (!varmi) return;
+        _aktifStokKodu = stokKodu;
+        _selectImageActive = true;
+    }
+
+    private string GetIMageYol2(GridDataColumnCellDisplayTemplateContext cnt) {
+        if (cnt == null) return "";
+        var stokKodu = cnt.Value.ToString();
+        string emtyfile = $"/images/stok/Empty.jpg";
+        var yol = Path.GetFullPath("wwwroot\\images\\stok\\") + $"{stokKodu}.webp";
+        var varmi = System.IO.File.Exists(yol);
+        if (!varmi) {
+            return emtyfile;
+        }
+        return $"/images/stok/{stokKodu}.webp";
+    }
+
+
+    public void ShowDetails(GridDataColumnCellDisplayTemplateContext context) {
+        var CurrentEmployee = context;
+    }
+    private void ImageClose() {
+        _selectImageActive = false;
+    }
+}
+<style>
+
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+</style>

@@ -1,0 +1,195 @@
+﻿@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+@if (!ShowPopup) {
+} else if (IsLoaded) {
+    <MyCircleLoading />
+} else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Durdurma Sebebi" OkButtonText="Durdur" CancelButtonText="Çıkış"
+              WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="220" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <DxFormLayout CssClass="m-2">
+                <DxFormLayoutItem ColSpanMd="12">
+                    <DxStackLayout CssClass="w-100 ch-480" Orientation="@Orientation.Horizontal">
+                        <Items>
+                            <DxStackLayoutItem Length="110">
+                                <Template>
+                                    Durdurma Sebebi
+                                </Template>
+                            </DxStackLayoutItem>
+                            <DxStackLayoutItem Length="9">
+                                <Template>
+                                    :
+                                </Template>
+                            </DxStackLayoutItem> 
+                            <DxStackLayoutItem Length="2fr">
+                                <Template>
+                                    <DxComboBox Data="baslatHataList"
+                                                @bind-Value="@_baslatHata"
+                                                SelectedItemChanged="@((string t) => CmbKod_SelectedChanged(t))"
+                                                ListRenderMode="ListRenderMode.Virtual"
+                                                FilteringMode="DataGridFilteringMode.Contains"
+                                                AllowUserInput="true"
+                                                DropDownBodyCssClass="combo-dropdown"
+                                                ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Never">
+                                    </DxComboBox>
+                                </Template>
+                            </DxStackLayoutItem>
+                        </Items>
+                    </DxStackLayout>
+                    @* 
+                    <div class="btn-group" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:60px;">
+                        <div>  Durdurma Sebebi </div>
+                        <div>
+                        <DxComboBox Data="baslatHataList"
+                                    @bind-Value="@_baslatHata"
+                                    SelectedItemChanged="@((string t) => CmbKod_SelectedChanged(t))"
+                                    ListRenderMode="ListRenderMode.Virtual"
+                                    FilteringMode="DataGridFilteringMode.Contains"
+                                    AllowUserInput="true"
+                                    DropDownCssClass="combo-dropdown"
+                                    ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Never">
+                        </DxComboBox>
+                        </div>
+                    </div> *@
+                </DxFormLayoutItem>
+                <DxFormLayoutItem ColSpanMd="12">
+                    <MyTextBox Caption="Açıklama" @bind-Value="_aciklama"></MyTextBox>
+                </DxFormLayoutItem>
+            </DxFormLayout>
+        </PageContent>
+    </MyWindow>
+}
+@code {
+    IstasyonTakipHareketLog mdl;
+    bool kaydetButonuGoster = true;
+    public string _baslatHata { get; set; }
+    public string _aciklama { get; set; }
+    List<string> baslatHataList;
+    List<IstasyonAciklama> istAciklamaList;
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public Action<IstasyonTakipHareketLog, IstasyonAciklama> BaslatEvent { get; set; }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value)
+                return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    string windowWidth = "90%";
+    protected override async Task OnInitializedAsync() {
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+    }
+    bool refreshData = true;
+    protected override async void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+            mdl = new IstasyonTakipHareketLog();
+            _baslatHata = "";
+            _aciklama = "";
+        }
+        if (!ShowPopup) {
+            IsLoaded = true;
+            refreshData = true;
+            return;
+        }
+        if (refreshData) {
+            IsLoaded = true;
+            // Bagla();
+            await IstasyonKodAciklamaKullan();
+            KodlistBagla();
+            refreshData = false;
+            IsLoaded = false;
+            this.StateHasChanged();
+        }
+    }
+    public async void KodlistBagla() {
+        var rs = await mng.GetDurdurmaKoduList();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        istAciklamaList = rs.Data;
+        baslatHataList = new List<string>();
+        foreach (var item in istAciklamaList) {
+            if (kodyerineaciklamaKullan) {
+                baslatHataList.Add(item.Deger);
+            } else {
+                baslatHataList.Add(item.Kodu);
+            }
+        }
+    }
+    private bool kodyerineaciklamaKullan = false;
+    async Task<bool> IstasyonKodAciklamaKullan() {
+        var rs = await srvGnl.IstasyonKodAciklamaKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return false;
+        }
+        kodyerineaciklamaKullan = rs.Data;
+        return kodyerineaciklamaKullan;
+    }
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await Kaydet();
+        } else {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click() {
+        await Kaydet();
+    }
+    private async Task Kaydet() {
+        mdl.Kodu = _baslatHata;
+        mdl.Aciklama = _aciklama;
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin) {
+            return;
+        }
+        IstasyonAciklama aciklama = null;
+        foreach (var itm in istAciklamaList) {
+            if (kodyerineaciklamaKullan) {
+                if (itm.Deger == _baslatHata) {
+                    aciklama = itm.Clone();
+                }
+            } else {
+                if (itm.Kodu == _baslatHata) {
+                    aciklama = itm.Clone();
+                }
+            }
+        }
+        BaslatEvent?.Invoke(mdl, aciklama);
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol() {
+        //if (string.IsNullOrEmpty(Model.KasaHizmetKodu)) {   MesajBilgi("Kasa-Banka Seçiniz");  return false;   }
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md) {
+    }
+    //void CmbKod_SelectedChangedItem(IstasyonAciklama md) {  }
+}
+<style>
+    .combo-dropdown { 
+        max-height: 550px !important;
+    }
+      .combo-dropdown .dxbl-listbox {
+            max-height: 550px !important;
+        }
+/* .combo-dropdown .dxbl-dropdown > 
+        .dxbl-dropdown-dialog.dxbl-edit-dropdown > .dxbl-edit-dropdown-body .dxbl-listbox, .dxbl-modal > .dxbl-modal-root > .dxbl-popup.dxbl-edit-dropdown > .dxbl-modal-content > .dxbl-edit-dropdown-body .dxbl-listbox {
+            max-height: 500px !important;
+        } */
+</style>

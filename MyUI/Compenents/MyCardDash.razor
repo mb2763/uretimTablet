@@ -1,0 +1,261 @@
+﻿<style>
+    body {
+        margin: 0px;
+        padding: 0px;
+    }
+
+    .order-card {
+        color: #fff;
+    }
+
+        .order-card i {
+            font-size: 26px;
+        }
+         
+    .bg-primary {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-primary-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-secondary {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-secondary-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-success {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-success-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-info {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-info-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-warning {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-warning-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-danger {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-danger-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-light {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-light-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-dark {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-dark-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-black {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-black-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .bg-white {
+        --bs-bg-opacity: 1;
+        background-color: rgba(var(--bs-white-rgb), var(--bs-bg-opacity)) !important;
+    }
+
+    .text-primary {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-primary-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-secondary {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-secondary-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-success {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-success-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-info {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-info-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-warning {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-warning-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-danger {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-danger-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-light {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-light-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-dark {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-dark-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-black {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-black-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    .text-white {
+        --bs-text-opacity: 1;
+        color: rgba(var(--bs-white-rgb), var(--bs-text-opacity)) !important;
+    }
+
+    text-start {
+        text-align: left !important;
+    }
+
+    .text-end {
+        text-align: right !important;
+    }
+
+    .text-center {
+        text-align: center !important;
+    }
+
+    .text-decoration-none {
+        text-decoration: none !important;
+    }
+
+    .card {
+        box-shadow: 0 1px 2.94px 0.06px rgba(4, 26, 55, 0.16);
+        margin-bottom: 30px;
+        transition: all 0.3s ease-in-out;
+    }
+
+    .card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        word-wrap: break-word;
+        background-color: #fff;
+        background-clip: border-box;
+        border: 0 solid rgba(0, 0, 0, 0.125);
+        border-radius: 5px;
+    }
+
+    .card-body {
+        flex: 1 1 auto;
+        padding: 15px 15px;
+    }
+
+    .card:hover {
+        box-shadow: 0 0 25px -5px #9e9c9e;
+    }
+
+    .m-b-0 {
+        margin-bottom: 0px;
+    }
+
+    h1, .h1, h2, .h2, h3, .h3, h4, .h4, h5, .h5, h6, .h6 {
+        color: #222;
+        font-weight: 600;
+    }
+
+    h1, .h1 {
+        font-size: 40px;
+    }
+
+    h2, .h2 {
+        font-size: 32px;
+    }
+
+    h3, .h3 {
+        font-size: 28px;
+    }
+
+    h4, .h4 {
+        font-size: 22px;
+    }
+
+    h5, .h5 {
+        font-size: 20px;
+    }
+
+    h6, .h6 {
+        font-size: 14px;
+    }
+
+    .feather {
+        /* use !important to prevent issues with browser extensions that change fonts */
+
+        speak: none;
+        font-style: normal;
+        font-weight: normal;
+        font-variant: normal;
+        text-transform: none;
+        line-height: 1;
+        /* Better Font Rendering =========== */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+
+    .float-start {
+        float: left !important;
+    }
+
+    .float-end {
+        float: right !important;
+    }
+
+    .float-none {
+        float: none !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+</style>
+<style type="text/css" media="screen and (max-width:575px)">
+    .card {
+        margin-bottom: 15px;
+    }
+</style>
+
+
+<div class="card bg-@_colorName order-card">
+    <div class="card-body" @onclick="@Click">
+        <h3 class="text-white">@Text</h3>
+        <h2 class="text-end text-white"><i class="feather @Icon float-start"></i><span>@Miktar</span></h2>
+        <p class="m-b-0">@FooterText<span class="float-end">@FooterMiktar</span></p>
+        <p class="m-b-0">@FooterText2<span class="float-end">@FooterMiktar2</span></p>
+    </div>
+</div>
+ 
+
+@code {
+    [Parameter] public string Icon { get; set; } = "oi oi-cog";
+    [Parameter] public string Text { get; set; } = "";
+    [Parameter] public Action Click { get; set; }
+    [Parameter] public string Miktar { get; set; } = "0";
+    [Parameter] public string FooterText { get; set; } = "";
+    [Parameter] public string FooterMiktar { get; set; } = "";
+    [Parameter] public string FooterText2 { get; set; } = "";
+    [Parameter] public string FooterMiktar2 { get; set; } = "";
+    private string _colorName = "primary";
+    private CardColors colors;
+    [Parameter]
+    public CardColors Colors {
+        get { return colors; }
+        set {
+            _colorName = value.ToString();
+            colors = value;
+        }
+    }
+} 

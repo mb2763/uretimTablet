@@ -1,0 +1,281 @@
+﻿@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+@inject IUretimKontrolService _srvUrtKontrol
+@if (!ShowPopup) {
+
+} else if (IsLoaded) {
+    <MyCircleLoading />
+} else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+
+    <CascadingValue Value="this">
+         <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+             
+    </CascadingValue>
+
+
+
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Mamul Giriş" OkButtonText="Onay" CancelButtonText="Çıkış"
+              WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="380" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <div>
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Kodu" Text="@TakipHareket.StokKodu"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Adi" Text="@TakipHareket.StokAdi"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Kalan Miktar" Text="@TakipHareket.KalanMiktar.ToString()"></MyTextBilgi>
+                    </DxFormLayoutItem>
+
+                    @if (_FisTuru == IstasyonTakipHareketDetayTuru.MamulGiris || _FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+                        <DxFormLayoutItem ColSpanMd="6">
+                            <MyTextBoxDouble Caption="Uretim Miktarı" Maske="N2" @bind-Value="mdl.Miktar"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+
+                    }
+                    @if (_FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyTextBoxDouble Caption="İptal Miktarı" Maske="N2" @bind-Value="mdl.IptalMiktar"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+                    }
+
+                    @if (_FisTuru == IstasyonTakipHareketDetayTuru.FireMamulGiris) {
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyTextBoxDouble Caption="Fire Miktar" Maske="N2" @bind-Value="mdl.FireMiktar"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyComboBoxString SeparateCaption="" DataSource="@fireSebepList"
+                                              Caption="Fire Sebebi"
+                                              @bind-Value="@_fireSebep"
+                                              SelectedItemChanged="@CmbKod_SelectedChanged">
+                            </MyComboBoxString>
+                        </DxFormLayoutItem>
+                    }
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBox Caption="Açıklama" @bind-Value="_aciklama"></MyTextBox>
+                    </DxFormLayoutItem>
+                </DxFormLayout>
+
+            </div>
+
+        </PageContent>
+
+    </MyWindow>
+}
+@code {
+
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipHareketDetayTuru> FisTuruChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipHareketDetay> BaslatEvent { get; set; }
+
+    public IstasyonTakipHareketDetayTuru _FisTuru { get; set; }
+    [Parameter]
+    public IstasyonTakipHareketDetayTuru FisTuru {
+        get => _FisTuru;
+        set {
+            if (_FisTuru == value)
+                return;
+            _FisTuru = value;
+            FisTuruChanged.InvokeAsync(value);
+        }
+    }
+    [Parameter]
+    public IstasyonTakipHareket TakipHareket { get; set; }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value)
+                return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    IstasyonTakipHareketDetay mdl;
+    bool kaydetButonuGoster = true;
+    bool MalKabulKullan = false;
+    public string _fireSebep { get; set; }
+    public string _aciklama { get; set; }
+    List<string> fireSebepList;
+    string windowWidth = "90%";
+    string pageHeader = "Üretim Giriş";
+
+    string pageHeight = "350";
+    double olcumDegeri = 0;
+    protected override async Task OnInitializedAsync() {
+        if (IsMobile) {
+            windowWidth = "95%";
+        } else {
+            windowWidth = "600";
+        }
+    }
+    bool refreshData = true;
+    protected override async void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+
+            mdl = new IstasyonTakipHareketDetay();
+            mdl.SetHareket(TakipHareket, _FisTuru);
+            mdl.Turu = _FisTuru.ToString();
+            _fireSebep = "";
+            _aciklama = "";
+        }
+        if (!ShowPopup) {
+            IsLoaded = true;
+
+            refreshData = true;
+            return;
+        }
+        if (refreshData) {
+            IsLoaded = true;
+            await IstasyonKodAciklamaKullan();
+            KodlistBagla();
+            MalKabulKullanBagla();
+            refreshData = false;
+            IsLoaded = false;
+            this.StateHasChanged();
+        }
+    }
+
+    protected override void OnParametersSet() {
+        if (!ShowPopup)
+            return;
+        mdl.Turu = _FisTuru.ToString();
+        base.OnParametersSet();
+    }
+    public async void KodlistBagla() {
+        var rs = await mng.GetFireSebepList(kodyerineaciklamaKullan);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        fireSebepList = rs.Data;
+    }
+    async void MalKabulKullanBagla() {
+        var rs = await srvGnl.MalKabulKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        MalKabulKullan = rs.Data;
+    }
+    private bool kodyerineaciklamaKullan = false;
+    async Task<bool> IstasyonKodAciklamaKullan() {
+        var rs = await srvGnl.IstasyonKodAciklamaKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return false;
+        }
+        kodyerineaciklamaKullan = rs.Data;
+        return kodyerineaciklamaKullan;
+    }
+
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await Kaydet();
+        } else {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click() {
+        await Kaydet();
+    }
+
+    private async Task Kaydet() {
+
+        if (mdl.Miktar < 0 || mdl.IptalMiktar < 0 || mdl.FireMiktar < 0) {
+            MesajHataToast("\n Miktar 0 dan küçük olamaz.\n");
+            return;
+        }
+
+        if (_FisTuru == IstasyonTakipHareketDetayTuru.FireMamulGiris
+               || _FisTuru == IstasyonTakipHareketDetayTuru.MamulGiris || _FisTuru == IstasyonTakipHareketDetayTuru.UretimIptal) {
+            if (mdl.FireMiktar <= 0 && mdl.IptalMiktar <= 0 && mdl.Miktar <= 0) {
+                MesajHataToast("\nLütfen Miktar Giriniz..\n");
+                return;
+            }
+        }
+        if (_FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+            if (mdl.IptalMiktar > 0) {
+                if ((mdl.IptalMiktar) > TakipHareket.KalanMiktar) {
+                    await MesajSor("\niptal Miktarı Kalan Miktardan fazla  \nKayıt Edilemez\n");
+                    return;
+                }
+            }
+
+        }
+        if (_FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+            if ((mdl.Miktar + mdl.IptalMiktar) < TakipHareket.KalanMiktar) {
+                MesajHataToast("\nKalan Miktar Varken Üretim Bitirilemez.. \nKalanı İptale Yazabilirsiniz..\n");
+                return;
+            }
+        }
+        if (MalKabulKullan) {
+            if ((mdl.Miktar + mdl.IptalMiktar + mdl.FireMiktar) > TakipHareket.KalanMiktar) {
+                MesajHataToast("\nÜretim , iptal ve Fire Miktarı Kalan Miktardan fazla.. Lütfen Kontrol Ediniz.\n");
+                return;
+            }
+        } else {
+            @if (_FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+                if ((mdl.Miktar + mdl.IptalMiktar) > TakipHareket.KalanMiktar) {
+                    bool sor1 = await MesajSor("\nÜretim Ve iptal Miktarı Kalan Miktardan fazla  Onaylıyormusunuz..\n");
+                    if (!sor1) { return; }
+                }
+            }
+        }
+        if (_FisTuru == IstasyonTakipHareketDetayTuru.FireMamulGiris || _FisTuru == IstasyonTakipHareketDetayTuru.UretimBitis) {
+            if (mdl.FireMiktar > 0) {
+                if (string.IsNullOrEmpty(_fireSebep)) {
+                    MesajHataToast("\nLütfen Fire Sebebini Giriniz..\n");
+                    return;
+                }
+                mdl.Kodu = _fireSebep;
+            }
+        }
+
+
+        if (TakipHareket.OlcumZorunlu) {
+
+            if (TakipHareket.OlcumDegeriMin > 0 || TakipHareket.OlcumDegeriMax > 0) {
+                var olcugirilmis = await OlcumGirilmismi();
+                if (!olcugirilmis) {
+                    MesajHataToast("\nLütfen ölçüm giriniz. Ölçüm Girişi Yapılmamış.\n");
+                    return;
+                }
+            }
+        }
+        mdl.Aciklama = _aciklama;
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin) {
+            return;
+        }
+        await BaslatEvent.InvokeAsync(mdl);
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol() {
+
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md) {
+
+    }
+    async Task<bool> OlcumGirilmismi() {
+        var rs = await _srvUrtKontrol.OlcumKontrolEdildimi(TakipHareket.Id);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return false;
+        }
+        if (rs.Data > 0) {
+            return true;
+        }
+        return false;
+    }
+}

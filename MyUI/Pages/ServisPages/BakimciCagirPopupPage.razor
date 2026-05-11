@@ -1,0 +1,108 @@
+﻿@using MyUI.Services;
+@inject MySmsService srvSms
+@inherits BasePage
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else
+{
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Planlamacı Çağır" OkButtonText="Çağır" CancelButtonText="Çıkış" WindowButtonClick="@WindowButtonClick"
+              Width="@windowWidth" Height="120" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <MyGridLayout ColumnCount="4" RowCount="2" ColumnWidths="@ColumnWidths( "150","5","150")" RowHeights="@RowHeights()">
+                <GridLayoutItems>
+                    <MyGrdTextBox ColumnIndex="1" ColumnSpan="3" RowIndex="1" Caption="Açıklama" @bind-Value="_aciklama"></MyGrdTextBox>
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+    </MyWindow>
+}
+@code {
+
+    bool kaydetButonuGoster = true;
+
+    string _aciklama { get; set; }
+    string userCode = "";
+    string istKodu = "";
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public Action<bool> KapatInvoke { get; set; }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup
+    {
+        get => _ShowPopup;
+        set
+        {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    string windowWidth = "90%";
+    protected override async Task OnInitializedAsync()
+    {
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        _aciklama = istKodu + " istasyona gelmenizi rica ederiz. " + userCode +"  :BAKIM";
+        if (IsMobile)
+        {
+            windowWidth = "95%";
+        }
+        else
+        {
+            windowWidth = "600";
+        }
+        IsLoaded = false;
+    }
+
+
+    async void WindowButtonClick(bool OkOrCancel)
+    {
+        if (OkOrCancel)
+        {
+            await Kaydet();
+        }
+        else
+        {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click()
+    {
+        await Kaydet();
+    }
+
+    private async Task Kaydet()
+    {
+        kaydetButonuGoster = false;
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin)
+        {
+            return;
+        }
+        var rs = await srvSms.SendSms("BAKIM", _aciklama);
+        if (!rs.Success)
+        {
+            kaydetButonuGoster = true;
+            MesajHata(rs.Message);
+            return;
+        }
+        kaydetButonuGoster = true;
+        MesajBilgiToast("Sms Gönderi Listesine Eklendi.");
+        KapatInvoke?.Invoke(true);
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol()
+    {
+        //if (string.IsNullOrEmpty(Model.KasaHizmetKodu)) {   MesajBilgi("Kasa-Banka Seçiniz");  return false;   }
+        return true;//hata yoksa devam
+    }
+}

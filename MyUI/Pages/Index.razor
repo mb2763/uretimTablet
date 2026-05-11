@@ -1,0 +1,346 @@
+﻿@page "/"
+
+@using My.Entities.Ayarlar;
+@using MyUI.Pages.IstasyonTakipler
+@using MyUI.Pages.ServisPages
+@using QRCoder;
+@*@inject DatabaseCreate DbCreate*@
+@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+@****@
+<PageTitle>@AyarManager.SiteAyari.SiteAdi &nbsp; Ana Sayfa</PageTitle>
+@****@
+@if (IsLoaded) {
+    <MyCircleLoading />
+} else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPageBody>
+        <Item>
+            <MyPageCaption Caption="@pageHeader" CssClass="text-white" StyleAdd="background-color:chocolate" />
+            <br />
+            <div>
+
+                @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+                    if (MalKabulKullan) {
+                        <DxFormLayout>
+                            <DxFormLayoutItem ColSpanMd="4">
+                                <MyCardDashLight Text="Fire Giriş Fişi" Colors="CardColors.primary" Click="@FireGiris_Click"></MyCardDashLight>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="4">
+                                <MyCardDashLight Text="Sarf Çıkış Fişi" Colors="CardColors.secondary" Click="@SarfCikis_Click"></MyCardDashLight>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="4">
+                                <MyCardDashLight Text="MalKabul Fişi" Colors="CardColors.success" Click="@MalKabulGit_Click"></MyCardDashLight>
+                            </DxFormLayoutItem>
+                        </DxFormLayout>
+                    } else {
+                        <DxFormLayout>
+                            <DxFormLayoutItem ColSpanMd="6">
+                                <MyCardDashLight Text="Fire Giriş Fişi" Colors="CardColors.primary" Click="@FireGiris_Click"></MyCardDashLight>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="6">
+                                <MyCardDashLight Text="Sarf Çıkış Fişi" Colors="CardColors.secondary" Click="@SarfCikis_Click"></MyCardDashLight>
+                            </DxFormLayoutItem>
+                        </DxFormLayout>
+                    }
+
+                    <DxFormLayout>
+                        <DxFormLayoutItem ColSpanMd="4">
+                            <MyCardDash Text="Aktif Olan İş Emirleri" Colors="CardColors.success" Icon="oi oi-cog"
+                                        Miktar="@adetAktif" Click="@AktifEmir_Click"></MyCardDash>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="4">
+                            <MyCardDash Text="Durdurulan İş Emirleri" Colors="CardColors.danger" Icon="oi oi-media-pause"
+                                        Miktar="@adetDurdurulan" Click="@DurdurulanEmir_Click"></MyCardDash>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="4">
+                            <MyCardDash Text="Bekleyen İş Emirleri" Colors="CardColors.info" Icon="oi oi-clock"
+                                        Miktar="@adetBekleyen" Click="@BekleyenEmir_Click"></MyCardDash>
+                        </DxFormLayoutItem>
+                    </DxFormLayout>
+                }
+
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="4">
+                        <MyCardDashLight Text="Fire ve Sarf Fişleri" Size="5" Colors="CardColors.black" Click="@Fisler_Click"></MyCardDashLight>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="4">
+                        <MyCardDashLight Text="İstasyon Hareket Detayları" Size="5" Colors="CardColors.dark" Click="@IstasyonHareketDetyalar_Click"></MyCardDashLight>
+                    </DxFormLayoutItem>
+
+
+                    @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+                        <DxFormLayoutItem ColSpanMd="2">
+                            <MyCardDashLight2 Size="7" Colors="CardColors.danger" Click="@PlanlamaciCagir_Click">
+                                <Text>
+                                    Planlamacı <br />&nbsp; Çağır
+                                </Text>
+                            </MyCardDashLight2>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="2">
+                            <MyCardDashLight2 Size="7" Colors="CardColors.danger" Click="@BakimciCagir_Click">
+                                <Text>Bakımcı <br /> &nbsp; Çağır </Text>
+                            </MyCardDashLight2>
+                        </DxFormLayoutItem>
+                    }
+                </DxFormLayout>
+
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <marquee><h4 style="color:darkred">@acilmesaj</h4></marquee>
+                    </DxFormLayoutItem>
+                </DxFormLayout>
+                <br>
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="4">
+
+                        <div class="btn-group-sm mr-2" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:40px;">
+                            <img alt="" src="@QRByte" height="96" />
+                            <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="openFullscreen();">Full Ekran</button>
+                            <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="closeFullscreen();">Norm.Ekran</button>
+
+                        </div>
+
+                    </DxFormLayoutItem>
+
+                </DxFormLayout>
+
+
+
+
+            </div>
+
+        </Item>
+    </MyPageBody>
+
+    <Pop_FireVeSarfCikisFisi @ref=frmFireSarfKaydet />  @* @bind-ShowPopup="@FireSarfShowpopup" @bind-FisTuru="@fisTuru" *@
+    <MyUI.Pages.ServisPages.PlanlamaciCagirPopupPage @bind-ShowPopup="@PlanlamaciShowpopup"></MyUI.Pages.ServisPages.PlanlamaciCagirPopupPage>
+    <MyUI.Pages.ServisPages.BakimciCagirPopupPage @bind-ShowPopup="@BakimciShowpopup"></MyUI.Pages.ServisPages.BakimciCagirPopupPage>
+}
+
+@code {
+    Pop_FireVeSarfCikisFisi frmFireSarfKaydet;
+
+    string pageHeader = "Hoş Geldiniz.";
+    string adetAktif = "0";
+    string adetDurdurulan = "0";
+    string adetBekleyen = "0";
+    string userCode = "";
+    string istasyon = "";
+    string acilmesaj = "";
+    // bool FireSarfShowpopup = false;
+    bool MalKabulKullan = false;
+    IstasyonTakipHareketDetayTuru fisTuru = IstasyonTakipHareketDetayTuru.FireGirisFisi;
+
+    bool BakimciShowpopup = false;
+    bool PlanlamaciShowpopup = false;
+    bool AdetlerBaglandi = false;
+
+    private System.Threading.Timer? timer;
+    private System.Threading.Timer? timer2;
+    protected async override Task OnInitializedAsync() {
+        GC.Collect();
+        GC.SuppressFinalize(this);
+        MalKabulKullanBagla();
+        BaglaYetkiler();
+        userCode = PersonelManager.Personel.Kodu;
+        istasyon = PersonelManager.Istasyon;
+        pageHeader = "Hoş Geldin : " + PersonelManager.Personel.Adi + " ( Ist. : " + istasyon + " )";
+        if (!AdetlerBaglandi) {
+            AdetlerBaglandi = true;
+            GetAktifIsEmriAdet();
+            GetDurdurulanIsEmriAdet();
+            GetBekleyenIsEmriAdet();
+        }
+        GetAcilMesaj();
+
+        timer = new System.Threading.Timer(async (object? stateInfo) => {
+            await this.InvokeAsync(() => AdetleriBagla());
+        }, new System.Threading.AutoResetEvent(false), 300000, 300000);
+
+        IsLoaded = false;
+        GenerateQRCode();
+        timer2 = new System.Threading.Timer(async (object? stateInfo) => {
+            GenerateQRCode();
+            await InvokeAsync(StateHasChanged);
+        }, new System.Threading.AutoResetEvent(false), 60000, 60000);
+        GC.Collect();
+        GC.SuppressFinalize(this);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender) {
+        if (firstRender) {
+            await JSRuntime.InvokeVoidAsync("openFullscreen");
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+
+    void AdetleriBagla() {
+
+        GetAktifIsEmriAdet();
+        GetDurdurulanIsEmriAdet();
+        GetBekleyenIsEmriAdet();
+        this.StateHasChanged();
+    }
+
+    async void MalKabulKullanBagla() {
+        var rs = await srvGnl.MalKabulKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        MalKabulKullan = rs.Data;
+    }
+
+    async void BtnUretimTalepEkle_Click() {
+        Nav.NavigateTo("/uretimtalep", true);
+    }
+    async void BtnUretimRapor_Click() {
+        Nav.NavigateTo("/uretimtaleprapor", true);
+    }
+    async void BtnIstasyon_Click() {
+        Nav.NavigateTo("/istasyontalep", true);
+    }
+
+    #region yetkiler
+    PersonelAyarModel persAyari;
+    SiteAyarManager siteAyari;
+
+    void BaglaYetkiler() {
+
+        persAyari = PersonelManager.Personel;
+        siteAyari = AyarManager;
+    }
+    bool GetPageYetkiKontrolIzin(bool siteYetki, bool userYetki) {
+        if (!siteYetki) {
+            return false;
+        }
+        // adminse direk yetki ver
+        if (persAyari.Admin) {
+            return true;
+        }
+        if (!userYetki) {
+            return false;
+        }
+        return true;
+    }
+    #endregion
+    async void FireGiris_Click() {
+
+        fisTuru = IstasyonTakipHareketDetayTuru.FireGirisFisi;
+        await frmFireSarfKaydet.ShowForm(fisTuru);
+        // FireSarfShowpopup = true;
+        this.StateHasChanged();
+    }
+    async void SarfCikis_Click() {
+        fisTuru = IstasyonTakipHareketDetayTuru.SarfCikisFisi;
+        await frmFireSarfKaydet.ShowForm(fisTuru);
+        // FireSarfShowpopup = true;
+        this.StateHasChanged();
+    }
+    void MalKabulGit_Click() {
+        Nav.NavigateTo("istasyonmalkabullist", false);
+    }
+    void AktifEmir_Click() {
+
+        Nav.NavigateTo("aktifislemler", false);
+    }
+    void DurdurulanEmir_Click() {
+        Nav.NavigateTo("durdurulanislemler", false);
+
+    }
+    void BekleyenEmir_Click() {
+        Nav.NavigateTo("bekleyenislemler", false);
+
+    }
+    void Fisler_Click() {
+
+        Nav.NavigateTo("fisler", false);
+    }
+    void IstasyonHareketDetyalar_Click() {
+
+        Nav.NavigateTo("istasyonhareketdetaylar-Istasyon", false);
+    }
+    void PlanlamaciCagir_Click() {
+        PlanlamaciShowpopup = true;
+        this.StateHasChanged();
+
+    }
+    void BakimciCagir_Click() {
+        BakimciShowpopup = true;
+        this.StateHasChanged();
+
+    }
+
+    void GetAktifIsEmriAdet() {
+        var rs = mng.GetAktifIsEmriAdet(istasyon);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        adetAktif = rs.Data.ToString();
+    }
+    void GetDurdurulanIsEmriAdet() {
+        var rs = mng.GetDurdurulanIsEmriAdet(istasyon);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        adetDurdurulan = rs.Data.ToString();
+    }
+    void GetBekleyenIsEmriAdet() {
+        var rs = mng.GetBekleyenIsEmriAdet(istasyon);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        adetBekleyen = rs.Data.ToString();
+
+    }
+    async void GetAcilMesaj() {
+        var rs = await srvGnl.GetMesaj(" where Modul='Genel' and Kodu='Acil'");
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        acilmesaj = rs.Data.Mesaj.ToString();
+        this.StateHasChanged();
+    }
+    #region QuerCode Kontrol
+    string? QRCodeText = "";
+    string QRByte = "";
+    public async void GenerateQRCode() {
+        GC.Collect();
+        GC.SuppressFinalize(this);
+        QRCodeText = userCode + ";" + istasyon + ";" + DateTime.Now.ToString("dd.MM.yyyy HH:mm") + "; ; ; ; ;";
+        if (!string.IsNullOrEmpty(QRCodeText)) {
+            QRByte = QuerCodeManager.GetQuerCode(QRCodeText);
+            await InvokeAsync(() => {
+                StateHasChanged();
+            });
+
+            GC.Collect();
+            GC.SuppressFinalize(this);
+        }
+    }
+
+    // public static partial class IJSRuntimeExtensions
+    // {
+    //     public static async Task<bool> OpenFullscreen(this IJSRuntime jsRuntime)
+    //     {
+    //         return await jsRuntime.InvokeAsync<bool>("openFullscreen");
+    //     }
+
+    //     public static async Task<bool> CloseFullscreen(this IJSRuntime jsRuntime)
+    //     {
+    //         return await jsRuntime.InvokeAsync<bool>("closeFullscreen");
+    //     }
+    // }
+
+
+
+    #endregion
+}

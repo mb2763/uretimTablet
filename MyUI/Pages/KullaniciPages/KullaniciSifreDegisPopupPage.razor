@@ -1,0 +1,129 @@
+﻿ 
+@inherits BasePage
+
+
+
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPopup IsShowPopup="@_ShowPopup" PageHeader="Şifre Değiştir" OkButtonText="Kaydet" WindowButtonClick="@WindowButtonClick"
+         Width="@windowWidth" Height="300" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <MyGridLayout ColumnCount="3" RowCount="6" ColumnWidths="@ColumnWidths( "130","130")" RowHeights="@RowHeights()">
+                <GridLayoutItems>
+                    <MyGrdTextBox Caption="Personel Kodu" @bind-Value="@Model.Kodu" ReadOnly="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="0">
+                    </MyGrdTextBox>
+                    <MyGrdTextBox Caption="Personel Adı" @bind-Value="@Model.Adi" ReadOnly="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="1">
+                    </MyGrdTextBox>
+                    <MyGrdTextBox Caption="Personel Soyadı" @bind-Value="@Model.Soyadi" ReadOnly="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="2">
+                    </MyGrdTextBox>
+                    <MyGrdTextBox Caption="Eski Şifre" @bind-Value="@eskiSifre" ReadOnly="false" IsPassword="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="3">
+                    </MyGrdTextBox>
+
+                    <MyGrdTextBox Caption="Yeni Şifre" @bind-Value="yeniSifre" ReadOnly="false" IsPassword="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="4">
+                    </MyGrdTextBox>
+                    <MyGrdTextBox Caption="Yeni Şifre Tekrar" @bind-Value="@yeniSifreDogrula" ReadOnly="false" IsPassword="true"
+                              ColumnIndex="1" ColumnSpan="2" RowIndex="5">
+                    </MyGrdTextBox>
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+
+    </MyPopup>
+    }
+@code {
+    Personel Model = new Personel();
+    private string eskiSifre = "";
+    private string yeniSifre = "";
+    private string yeniSifreDogrula = "";
+    bool kaydetButonuGoster = true;
+
+    [Inject]
+    public IPersonelService perService { get; set; }
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+            }
+        }
+    string windowWidth = "90%";
+    protected override async Task OnInitializedAsync() {
+       
+        if (IsMobile) {
+            windowWidth = "95%";
+            }
+        else {
+            windowWidth = "600";
+
+            }
+        GetPlasiyer(Model);
+        IsLoaded = false;
+        }
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await KullaniciSifreGuncelle();
+            }
+        else {
+            ShowPopup = false;
+            }
+        }
+    private async void GetPlasiyer(Personel _per) {
+        var perkod = PersonelManager.Personel.Kodu;
+        var rs = await perService.GetPersonel(perkod);
+        if (!rs.Success) {
+            MesajHata(rs.Message, "Hata!");
+            return;
+            }
+        Model = rs.Data;
+        this.StateHasChanged();
+        }
+
+    private async Task KullaniciSifreGuncelle() {
+        if (string.IsNullOrEmpty(yeniSifre)) {
+            MesajHata("Yeni Şifre Boş Olamaz", "Hata!");
+            return;
+            }
+        var hasheski = Personel.Sifrele64(eskiSifre, "mikroconnect");
+
+        if (hasheski != Model.Sifre) {
+            MesajHata("Eski Şifreyi Hatalı Girdiniz", "Hata!");
+            return;
+            }
+
+        if (yeniSifre != yeniSifreDogrula) {
+            MesajHata("Girdiğiniz Yeni Şifreler Birbiriyle Uyuşmamaktadır", "Hata!");
+            return;
+            }
+        string hashyeni = Personel.Sifrele64(yeniSifre, "mikroconnect");
+        Model.Sifre = hashyeni;
+        var rs = await perService.SavePassword(Model);
+        if (!rs.Success) {
+            MesajHata(rs.Message, "Hata!");
+            return;
+            }
+        else {
+            MesajBilgi("Şifreniz Başarıyla Değiştirildi", "Başarılı !");
+            kaydetButonuGoster = false;
+
+            }
+
+        }
+
+} 

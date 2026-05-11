@@ -1,0 +1,23 @@
+@using My.Business.Managers; 
+@inject SiteAyarManager AyarManager
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css" />
+
+    <link rel="icon" type="image/x-icon" href="/images/favicon.png">
+
+    <title>@AyarManager.SiteAyari.SiteAdi</title>
+
+</head>
+<body>
+    <nav class="navbar navbar-dark " style="background-color:#1A374D; height:4em;">
+        <div style="width:100%; text-align:center">
+            <span class="navbar-brand mb-0 h1">@AyarManager.SiteAyari.SiteAdi</span>
+        </div>
+    </nav>
+    @RenderBody()
+</body>
+</html>

@@ -1,0 +1,274 @@
+﻿@using My.Core;
+@using My.Entities.Stoklar;
+@using MyUI.Pages.StokPages;
+@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="@pageHeader" OkButtonText="Onay" CancelButtonText="Çıkış"
+    WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="360" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <div>
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        @if (_ButonGizle) {
+                            <MyTextBox Caption="Stok Kodu" Value="@Model.StokKodu"   ReadOnly=true  ></MyTextBox>
+                        }  else {
+                            <MyButtonEdit Caption="Stok Kodu" Value="@Model.StokKodu" ButtonClickEvent="@BtnStokSelect_Click" ReadOnly=true  ></MyButtonEdit>
+                        } 
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        @if (_ButonGizle) {
+                            <MyTextBox Caption="Stok Adi" Value="@Model.StokAdi"   ReadOnly=true></MyTextBox>
+                        } else {
+                            <MyButtonEdit Caption="Stok Adi" Value="@Model.StokAdi" ButtonClickEvent="@BtnStokSelect_Click" ReadOnly=true></MyButtonEdit>
+                        } 
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        @if (_ButonGizle) {
+                            <MyTextBox Caption="IsEmriNo" Value="@Model.IsEmriNo"   ReadOnly=true></MyTextBox>
+                        } else {
+                            <MyButtonEdit Caption="IsEmriNo" Value="@Model.IsEmriNo" ButtonClickEvent="@BtnIstasyonSelect_Click" ReadOnly=true></MyButtonEdit>
+                        } 
+                    </DxFormLayoutItem>
+                    @if (_FisTuru == IstasyonTakipHareketDetayTuru.FireGirisFisi) {
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyTextBoxDouble Caption="Fire Miktar" @bind-Value="Model.FireMiktar"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyComboBoxString DataSource="@fireSebepList"
+                            Caption="Fire Sebebi"
+                            @bind-Value="@_fireSebep"
+                            SelectedItemChanged="@CmbKod_SelectedChanged">
+                            </MyComboBoxString>
+
+                        </DxFormLayoutItem>
+                    }
+                    else if (_FisTuru == IstasyonTakipHareketDetayTuru.SarfCikisFisi) {
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyTextBoxDouble Caption="Miktar" @bind-Value="Model.Miktar"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+                    }
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBox Caption="Açıklama" @bind-Value="_aciklama"></MyTextBox>
+                    </DxFormLayoutItem>
+
+                </DxFormLayout>
+
+            </div>
+
+        </PageContent>
+
+    </MyWindow>
+
+    <Pop_StokSelect @ref=frmStokSec SelectDataSuccess="@StokSelectSuccess"  />@*  @bind-ShowPopup="@StokSelectShowPopup" *@
+    <Pop_IstasyonTakipHareketSec @ref=frmIstHrkSec SelectDataSuccess="@IstasyonSelectSuccess"  /> @* @bind-ShowPopup="@IstasyonSelectShowPopup" *@
+}
+@code {
+    Pop_StokSelect frmStokSec;
+    Pop_IstasyonTakipHareketSec frmIstHrkSec;
+     
+    IstasyonTakipHareketDetay Model;
+    MikroStok stok;
+    IstasyonTakipHareket  Istasyon;
+    // bool StokSelectShowPopup = false;
+    // bool IstasyonSelectShowPopup = true;
+
+
+    bool kaydetButonuGoster = true;
+    public string _fireSebep { get; set; }
+    public string _aciklama { get; set; }
+    List<string> fireSebepList;
+    string windowWidth = "90%";
+    string pageHeader = "Fis";
+    string pageHeight = "350";
+    string userCode = "";
+    string istKodu = "";
+    protected override async Task OnInitializedAsync() {
+        if (IsMobile) {
+            windowWidth = "95%";
+        }
+        else {
+            windowWidth = "600";
+        } 
+        istKodu = PersonelManager.Istasyon.ToString();
+        //IstasyonSelectShowPopup = true;
+    }
+    bool refreshData = true;
+    protected override async void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+            Model = new IstasyonTakipHareketDetay();
+            Model.Turu = _FisTuru.ToString();
+            _fireSebep = "";
+            _aciklama = "";
+            pageHeader = FisTuru.ToString();
+            userCode = PersonelManager.Personel.Kodu;
+
+        }
+        if (!ShowPopup) {
+            IsLoaded = true; 
+            refreshData = true; 
+            return;
+        }
+        else {
+            // IstasyonSelectShowPopup = true;
+        }
+        if (refreshData) {
+            refreshData = false;
+            await   IstasyonKodAciklamaKullan();
+            KodlistBagla();
+            IsLoaded = false;
+            this.StateHasChanged();
+        } 
+    }
+    protected override void OnParametersSet() {
+        if (!ShowPopup) return;
+        Model.Turu = _FisTuru.ToString();
+        pageHeader = _FisTuru.ToString();
+        base.OnParametersSet();
+    }
+
+    public async void KodlistBagla() {
+        var rs = await mng.GetFireSebepList(kodyerineaciklamaKullan);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        fireSebepList = rs.Data;
+    }
+    private bool kodyerineaciklamaKullan = false;
+    private async Task<bool> IstasyonKodAciklamaKullan() {
+        var rs = await srvGnl.IstasyonKodAciklamaKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return false;
+        }
+        kodyerineaciklamaKullan = rs.Data;
+        return kodyerineaciklamaKullan;
+    }
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await Kaydet();
+        }
+        else {
+            await Iptal();
+        }
+    }
+    async void BtnKaydet_Click() {
+        await Kaydet();
+    }
+
+    private async Task Kaydet() {
+        if (Model.Id == null || Model.Id == Guid.Empty) {
+            Model.Id = MyGuid.NewGuid();
+        }
+        // Model.StokKodu = stok.StokKodu;
+        // Model.StokAdi = stok.StokAdi;
+        Model.Kodu = _fireSebep;
+        Model.Aciklama = _aciklama;
+
+        if (String.IsNullOrEmpty(Model.Personel)) {
+            Model.Personel = userCode;
+        }
+        if (Model.Tarih == null) {
+            Model.Tarih = DateTime.Now;
+        }
+        Model.KayitTarihi = DateTime.Now;
+        Model.KayitEden = userCode;
+
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin) {
+            return;
+        }
+        var rsSave = mng.SaveStokHareketDetay(Model);
+        if (!rsSave.Success) {
+            MesajHata(rsSave.Message);
+            return;
+        }
+
+        _fireSebep="";
+        _aciklama = "";
+        MesajBilgiToast("Kayıt Edildi.");
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    private async Task Iptal() {
+        ShowPopup = false;
+        Model = new IstasyonTakipHareketDetay();
+        this.StateHasChanged();
+    }
+
+    async Task<bool> KayitKontrol() {
+
+        if (string.IsNullOrEmpty(Model.StokKodu)) {
+            MesajBilgi("Lütfen Stok Seçiniz");
+            return false;
+        }
+        @if (_FisTuru == IstasyonTakipHareketDetayTuru.FireGirisFisi) {
+
+            if (Model.FireMiktar <= 0) {
+                MesajBilgi("Lütfen Fire Miktar Giriniz");
+                return false;
+            }
+            if (string.IsNullOrEmpty(_fireSebep)) {
+                MesajBilgi("Lütfen Fire Sebebi Seçiniz");
+                return false;
+            }
+        }
+        else if (_FisTuru == IstasyonTakipHareketDetayTuru.SarfCikisFisi) {
+            if (Model.Miktar <= 0) {
+                MesajBilgi("Lütfen Miktar Giriniz");
+                return false;
+            }
+        }
+        if (string.IsNullOrEmpty(Model.IsEmriNo)) {
+            MesajBilgi("Lütfen IsEmriNo Seçiniz.");
+            return false;
+        }
+
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md) {
+
+    } 
+    async void BtnStokSelect_Click() {
+        await frmStokSec.ShowForm();
+        // StokSelectShowPopup = true;
+        this.StateHasChanged();
+    }
+    void StokSelectSuccess(MikroStok _stok) {
+        stok = _stok.Clone();
+        Model.StokKodu = stok.StokKodu;
+        Model.StokAdi = stok.StokAdi;
+    }
+    async void BtnIstasyonSelect_Click() {
+        await frmIstHrkSec.ShowForm();
+        // IstasyonSelectShowPopup = true;
+        this.StateHasChanged();
+    }
+    void IstasyonSelectSuccess(IstasyonTakipHareket _mdl) {
+        Istasyon = _mdl.Clone();
+        Model.IstHrId = _mdl.Id;
+        Model.UrId = _mdl.UrId;
+        Model.UrIId = _mdl.UrIId;
+        Model.IsEmriNo = _mdl.IsEmriNo;
+        Model.IsEmriKodu = _mdl.SiparisKodu;
+        Model.Parti = _mdl.Parti;
+        Model.Lot = _mdl.Lot;
+        Model.StokKodu = _mdl.StokKodu;
+        Model.StokAdi = _mdl.StokAdi;
+        _ButonGizle = true;
+    }
+
+}

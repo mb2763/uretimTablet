@@ -1,0 +1,843 @@
+﻿@page "/aktifislemler"
+@using QRCoder;
+
+@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IAciklamaDegerService aciklamaService
+@inject IGenelService genelService
+@inject MySmsService smsService
+
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (IsLoaded || Model == null) {
+        <MyCircleLoading />
+} else {
+        <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+        <MyPageBody StyleAdd="paddin-top:1px;  padding: 0.2rem 2rem 0 2rem; ">
+            <Item>
+                <MyPageHeader Caption="@pageHeader" ShowBackIcon="true" MinHeight="40px" FontSize="1.2rem" />
+                <div class="cw-480">
+                    <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide" BeforeCollapse="@AccordionBeforeCollapse">
+                        <Items>
+                            <DxAccordionItem Text=@(@komutlarCaption) Context="AcordContext0" Expanded="true">
+                                <ContentTemplate>
+                                @if (!IsMobile) {
+                                            <div class="btn-group-sm mr-2" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:50px;">
+                                                <button type="button" class="btn btn-primary mybtn" @onclick="@BtnDurdur_Click"><span class="mytxtsize">Durdur</span></button>
+                                                <button type="button" class="btn btn-info mybtn" @onclick="@BtnMamulGiris_Click"><span class="mytxtsize">Uretim Ad.Gir</span></button>
+                                        @if (!MamulFiresiKullanma) {
+                                                        <button type="button" class="btn btn-warning mybtn" @onclick="@BtnFireGiris_Click"><span class="mytxtsize">Fir.Mamul Gir</span></button>
+                                        }
+                                                <button type="button" class="btn btn-success mybtn" @onclick="@BtnUretimBitir_Click"><span class="mytxtsize">Bitir</span></button>
+                                        @if (Model.OlcumZorunlu) {
+                                                        <button type="button" class="btn btn-primary mybtn" @onclick="@BtnOlcumGiris_Click"><span class="mytxtsize">Olçüm</span></button>
+                                        }
+                                                <img alt="" src="@QRByte" height="82" />
+                                            </div>
+                                } else {
+                                            <button type="button" class="btn btn-primary mybtn" @onclick="@BtnDurdur_Click"><span class="mytxtsize">Durdur</span></button>
+                                            <button type="button" class="btn btn-info mybtn" @onclick="@BtnMamulGiris_Click"><span class="mytxtsize">Uretim Ad.Gir</span></button>
+                                    @if (!MamulFiresiKullanma) {
+                                                    <button type="button" class="btn btn-warning mybtn" @onclick="@BtnFireGiris_Click"><span class="mytxtsize">Fir.Mamul Gir</span></button>
+                                    }
+                                            <button type="button" class="btn btn-success mybtn" @onclick="@BtnUretimBitir_Click"><span class="mytxtsize">Bitir</span></button>
+                                    @if (Model.OlcumZorunlu) {
+                                                    <button type="button" class="btn btn-primary mybtn" @onclick="@BtnOlcumGiris_Click"><span class="mytxtsize">Olçüm</span></button>
+                                    }
+                                }
+                                </ContentTemplate>
+                            </DxAccordionItem>
+                            <DxAccordionItem Text=@(@aktifIslemCaption) Context="AcordContext1" Expanded="true">
+                                <ContentTemplate>
+                                    <div style="margin-top:5px ;width:99%;  min-height:100px;">
+                                        <DxFormLayout>
+                                            <DxFormLayoutItem ColSpanMd="12">
+                                                <MyCardAktifIslemMiktar Model="@Model" Colors="CardColors.success"></MyCardAktifIslemMiktar>
+                                            </DxFormLayoutItem>
+                                        </DxFormLayout>
+                                        <DxTabs>
+                                        @if (UrunBilgiGoster) {
+                                                    <DxTabPage Text="Urun Bilgi" TabIconCssClass="oi oi-cog">
+                                                        <DxFormLayout>
+                                                            <DxFormLayoutItem ColSpanMd="12">
+                                                                <MyCardAktifIslem Model="@Model" Colors="CardColors.info"></MyCardAktifIslem>
+                                                            </DxFormLayoutItem>
+                                                        </DxFormLayout>
+                                                    </DxTabPage>
+                                        }
+                                        @if (AciklamaGoster) {
+                                                    <DxTabPage Text="Aciklamalar" TabIconCssClass="oi oi-cog">
+                                                        <DxFormLayout>
+                                                            <DxFormLayoutItem ColSpanMd="12">
+                                                                <MyCardAciklamaList Models="@aciklamaList" Colors="CardColors.info"></MyCardAciklamaList>
+                                                            </DxFormLayoutItem>
+                                                        </DxFormLayout>
+                                                    </DxTabPage>
+                                        }
+                                        </DxTabs>
+                                    </div>
+                                </ContentTemplate>
+                            </DxAccordionItem>
+
+                        @if (!MalKabulKullan) {
+
+                                    <DxAccordionItem Context="AcordContextKullanilanStok" Expanded="true">
+                                        <HeaderTextTemplate>
+                                            <div class="flex-grow-1">
+                                                Kullanilan Stoklar
+                                            </div>
+                                            <DxButton RenderStyle="ButtonRenderStyle.Info" Text="Fire Hareketleri" Click="BtnFireStokList_Click"></DxButton>
+                                        </HeaderTextTemplate>
+                                        <ContentTemplate>
+                                            <div style="margin-top:1px ;width:99%;  min-height:100px;">
+                                                <DxGrid @ref="myGrid" Data="@mdlStokList"
+                                                CssClass="mygridcss"
+                                                PageSize="10"
+                                                PageSizeSelectorItems="@(new int[] { 10, 20, 50   })"
+                                                PagerPosition="GridPagerPosition.Bottom"
+                                                PageSizeSelectorVisible="true"
+                                                PageSizeSelectorAllRowsItemVisible="true"
+                                                PagerNavigationMode="PagerNavigationMode.InputBox"
+                                                LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                                LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                                CustomizeElement="Grid_CustomizeElement"
+                                                FocusedRowChanged="Grid_FocusedRowChanged"
+                                                FocusedRowEnabled="true"
+                                                ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                                AutoCollapseDetailRow="true"
+                                                DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                        @oncontextmenu:preventDefault>
+                                                    <Columns>
+                                                        <DxGridDataColumn FieldName="StokKodu" Caption="Stok Kodu" MinWidth="60" />
+                                                        <DxGridDataColumn FieldName="StokAdi" MinWidth="120" />
+                                                @if (MiktarGoster == true) {
+                                                                <DxGridDataColumn FieldName="PlanlananMiktar" Caption="P.Miktar" MinWidth="80" DisplayFormat="N2" />
+                                                }
+                                                @if (PartiLotGoster == true) {
+                                                                <DxGridDataColumn FieldName="Parti" MinWidth="60" />
+                                                                <DxGridDataColumn FieldName="Lot" Caption="Lotu" MinWidth="50" />
+                                                }
+                                                        <DxGridDataColumn FieldName="Beden" />
+                                                        <DxGridDataColumn FieldName="Aciklama" />
+                                                        <DxGridDataColumn FieldName="Id" Caption="Fire" AllowSort="false" Width="100">
+                                                            <CellDisplayTemplate Context="gridCellContext">
+                                                                <button class="btn btn-warning grid-btn-link" @onclick="() => BtnFireStokGiris_Click((IstasyonTakipStokHareket)gridCellContext.DataItem)"><span>F.Giris</span></button>
+                                                            </CellDisplayTemplate>
+                                                        </DxGridDataColumn>
+                                                    </Columns>
+                                                </DxGrid>
+
+                                            </div>
+                                        </ContentTemplate>
+                                    </DxAccordionItem>
+
+                                    <DxAccordionItem Text=@($"Alternatif Stoklar") Context="AcordContextAlternatif" Expanded="true">
+                                        <ContentTemplate>
+                                            <div style="margin-top:3px ;width:99%;  min-height:100px;">
+                                                <DxGrid @ref="myGrid2"
+                                                Data="mdlPlanlanaStokList"
+                                                DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                                DetailExpandButtonDisplayMode="GridDetailExpandButtonDisplayMode.Auto"
+                                                FocusedRowChanged="Grid_FocusedRowChangedPlanlanan"
+                                                LayoutAutoLoading="Grid2_LayoutAutoLoading"
+                                                LayoutAutoSaving="Grid2_LayoutAutoSaving"
+                                                CustomizeElement="Grid2_CustomizeElement"
+                                        @oncontextmenu:preventDefault>
+                                                    <Columns>
+                                                        <DxGridDataColumn FieldName="StokKodu" SortIndex="0" />
+                                                        <DxGridDataColumn FieldName="StokAdi" />
+                                                @if (MiktarGoster == true) {
+                                                                <DxGridDataColumn FieldName="PlanlananMiktar" Caption="P.Miktar" />
+                                                }
+                                                @if (PartiLotGoster == true) {
+                                                                <DxGridDataColumn FieldName="Parti" />
+                                                                <DxGridDataColumn FieldName="Lot" />
+                                                }
+                                                        <DxGridDataColumn FieldName="Beden" />
+                                                        <DxGridDataColumn FieldName="StokKodu" Caption="Sec" AllowSort="false" Width="96px">
+                                                            <CellDisplayTemplate Context="gridCellContext2">
+                                                                <button class="btn btn-info grid-btn-link" @onclick="() => BtnStok_Sec( gridCellContext2 )"><span>Sec</span></button>
+                                                            </CellDisplayTemplate>
+                                                        </DxGridDataColumn>
+                                                    </Columns>
+                                                    <DetailRowTemplate>
+                                                @{
+                                                    var dt = (PlanlananStokModel)context.DataItem;
+                                                    var stl = mdlReceteStokList.Where(c => c.RcDId == dt.RcDId).ToList();
+                                                }
+                                                @if (stl.Count > 0) {
+                                                                <GridMasterDetail PlanModel="dt" StokListModel="stl" StokSecEvent="@BtnStok_SecDetay" />
+                                                }
+                                                    </DetailRowTemplate>
+                                                </DxGrid>
+
+
+                                            </div>
+                                        </ContentTemplate>
+                                    </DxAccordionItem>
+                        } else {
+                                    <DxAccordionItem Context="AcordContextKullanilanStokMalKabul" Expanded="true">
+                                        <HeaderTextTemplate>
+                                            <div class="flex-grow-1">
+                                                Mal Kabul  Kullanilan Stoklar
+                                            </div>
+                                            <DxButton RenderStyle="ButtonRenderStyle.Info" Text="Fire Hareketleri" Click="BtnFireStokList_Click"></DxButton>
+                                        </HeaderTextTemplate>
+                                        <ContentTemplate>
+                                            <div style="margin-top:1px ;width:99%;  min-height:100px;">
+                                                <DxGrid @ref="myGrid3" Data="@mdlStokList"
+                                                CssClass="mygridcss"
+                                                PageSize="10"
+                                                PageSizeSelectorItems="@(new int[] { 10, 20, 50   })"
+                                                PagerPosition="GridPagerPosition.Bottom"
+                                                PageSizeSelectorVisible="true"
+                                                PageSizeSelectorAllRowsItemVisible="true"
+                                                PagerNavigationMode="PagerNavigationMode.InputBox"
+                                                LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                                LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                                CustomizeElement="Grid_CustomizeElement"
+                                                FocusedRowChanged="Grid_FocusedRowChanged"
+                                                FocusedRowEnabled="true"
+                                                ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                                AutoCollapseDetailRow="true"
+                                                DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                        @oncontextmenu:preventDefault>
+                                                    <Columns>
+                                                        <DxGridDataColumn FieldName="StokKodu" Caption="Stok Kodu" MinWidth="60" />
+                                                        <DxGridDataColumn FieldName="StokAdi" MinWidth="120" />
+                                                @if (MiktarGoster == true) {
+                                                                <DxGridDataColumn FieldName="PlanlananMiktar" Caption="P.Miktar" MinWidth="80" DisplayFormat="N2" />
+                                                                <DxGridDataColumn FieldName="KullanilanMiktar" Caption="K.Miktar" MinWidth="80" DisplayFormat="N2" />
+                                                }
+                                                @if (PartiLotGoster == true) {
+                                                                <DxGridDataColumn FieldName="Parti" MinWidth="60" />
+                                                                <DxGridDataColumn FieldName="Lot" Caption="Lotu" MinWidth="50" />
+                                                }
+                                                        <DxGridDataColumn FieldName="Beden" />
+                                                        <DxGridDataColumn FieldName="Aciklama" />
+                                                        <DxGridDataColumn FieldName="Id" Caption="Fire" AllowSort="false" Width="100">
+                                                            <CellDisplayTemplate Context="gridCellContext">
+                                                                <button class="btn btn-warning grid-btn-link" @onclick="() => BtnFireStokGiris_Click((IstasyonTakipStokHareket)gridCellContext.DataItem)"><span>F.Giris</span></button>
+                                                            </CellDisplayTemplate>
+                                                        </DxGridDataColumn>
+                                                    </Columns>
+                                                </DxGrid>
+
+                                            </div>
+                                        </ContentTemplate>
+                                    </DxAccordionItem>
+                        }
+
+                            <DxAccordionItem Text=@("Git") Context="AcordContextGit" Expanded="true">
+                                <ContentTemplate>
+                                @if (!IsMobile) {
+                                    @* primary success info warning  danger *@
+                                            <div class="btn-group-sm mr-2" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:40px;">
+                                                <button type="button" class="btn btn-primary mybtn" @onclick="@GitAnaSayfa"><span class="mytxtsize">Ana Sayfa</span></button>
+                                                <button type="button" class="btn btn-danger mybtn" @onclick="@GitDurdurulanIslemSayfa"><span class="mytxtsize">Durdurulan İşlem</span></button>
+                                                <button type="button" class="btn btn-warning mybtn" @onclick="@GitBekleyenIslemSayfa"><span class="mytxtsize">Bekleyen İşlem</span></button>
+                                                <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="openFullscreen();">Full Ekran</button>
+                                                <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="closeFullscreen();">Norm.Ekran</button>
+
+                                            </div>
+                                } else {
+                                            <button type="button" class="btn btn-primary mybtn" @onclick="@GitAnaSayfa"><span class="mytxtsize">Ana Sayfa</span></button>
+                                            <button type="button" class="btn btn-danger mybtn" @onclick="@GitDurdurulanIslemSayfa"><span class="mytxtsize">Durdurulan İşlem</span></button>
+                                            <button type="button" class="btn btn-warning mybtn" @onclick="@GitBekleyenIslemSayfa"><span class="mytxtsize">Bekleyen İşlem</span></button>
+                                }
+                                </ContentTemplate>
+                            </DxAccordionItem>
+                        </Items>
+                    </DxAccordion>
+                    <br />
+                @if (IsMobile) {
+                            <img alt="" src="@QRByte" height="96" />
+                }
+                </div>
+            </Item>
+        </MyPageBody>
+
+        <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi1" />
+        <GridContextMenuContainer Grid="myGrid2" @ref="ContextMenuContainer2" LocalStorageKey="@GridKayitAdi2" />
+        <GridContextMenuContainer Grid="myGrid3" @ref="ContextMenuContainer3" LocalStorageKey="@GridKayitAdi3" />
+        <IstasyonAktifIslemHareketDurdurmaSebepPopupPage @bind-ShowPopup="@ShowDurdurmaIslemBaslat" BaslatEvent="@( (log,aciklama) =>  BtnDurdur_Invoke(log,aciklama))"></IstasyonAktifIslemHareketDurdurmaSebepPopupPage>
+        <IstasyonAktifIslemMamulUretimGirisPopupPage @bind-ShowPopup="@ShowMamulGiris" TakipHareket="@Model" @bind-FisTuru="@MamulFisTuru" BaslatEvent="BtnMamulGiris_Invoke"></IstasyonAktifIslemMamulUretimGirisPopupPage>
+        <IstasyonAktifIslemStokFireGirisPopupPage @bind-ShowPopup="@ShowStokFireGiris" TakipHareket="@Model" @bind-TakipStokHareket="@stokFireHareket"
+        PartiLotGoster="@PartiLotGoster" Parti="@FireParti" Lot="@FireLot" FisTuru="@StokFireFisTuru" BaslatEvent="BtnStokFireGiris_Invoke"></IstasyonAktifIslemStokFireGirisPopupPage>
+        <Pop_IstasyonAktifIslemStokFireList @ref=frmFireList  ></Pop_IstasyonAktifIslemStokFireList> @* @bind-ShowPopup="@ShowStokFireList" *@
+        <Pop_IstasyonAktifIslemOlcumGiris @bind-ShowPopup="@ShowOlcumGiris" TakipHareket="@Model"
+        OlcumDegeriAdi1="@OlcumDegeri1" OlcumDegeriAdi2="@OlcumDegeri2" OlcumDegeriAdi3="@OlcumDegeri3" OlcumDegeriAdi4="@OlcumDegeri4" OlcumDegeriAdi5="@OlcumDegeri5"></Pop_IstasyonAktifIslemOlcumGiris>
+
+}
+@code {
+    Pop_IstasyonAktifIslemStokFireList frmFireList;
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Refresh")]
+    public bool Refresh { get; set; }
+    IstasyonTakipHareket Model;
+
+    const string GridKayitAdi1 = "Grid-AktifIsemriPage-Data";
+    const string GridKayitAdi2 = "Grid-AktifIsemriAlternatifPage-Data";
+    const string GridKayitAdi3 = "Grid-AktifIsemriMalkabulStok-Data";
+
+    List<IstasyonTakipStokHareket> mdlStokList;
+    List<ReceteStok> mdlReceteStokList;
+    List<PlanlananStokModel> mdlPlanlanaStokList;
+    List<AciklamaDeger> aciklamaList;
+    PlanlananStokModel aktifPlanlananStok;
+    string userCode = "";
+    string istKodu = "";
+    bool admin = false;
+    string pageHeader = "Aktif İşlem";
+    string aktifProjeAdi = "";
+    string komutlarCaption = "Seçili İşlem : ";
+    string aktifIslemCaption = "Aktif İşlem : ";
+
+    string OlcumDegeri1 = "Ölçüm Değeri 1";
+    string OlcumDegeri2 = "Ölçüm Değeri 2";
+    string OlcumDegeri3 = "Ölçüm Değeri 3";
+    string OlcumDegeri4 = "Ölçüm Değeri 4";
+    string OlcumDegeri5 = "Ölçüm Değeri 5";
+    string FireParti = "";
+    string FireLot = "";
+
+    bool ShowDurdurmaIslemBaslat = false;
+    bool ShowMamulGiris = false;
+    bool ShowOlcumGiris = false;
+    bool ShowStokFireGiris = false;
+    // bool ShowStokFireList = false;
+    bool AciklamaGoster = false;
+    bool UrunBilgiGoster = false;
+    bool MiktarGoster = false;
+    bool PartiLotGoster = false;
+    bool MalKabulKullan = false;
+    bool MamulFiresiKullanma = false;
+
+    IstasyonTakipStokHareket stokFireHareket;
+    IstasyonTakipHareketDetayTuru MamulFisTuru { get; set; }
+    IstasyonTakipHareketDetayTuru StokFireFisTuru { get; set; } = IstasyonTakipHareketDetayTuru.FireStokGiris;
+    bool AutoCollapseDetailRow { get; set; }
+
+    private System.Threading.Timer? timer;
+    protected override async Task OnInitializedAsync() {
+        GC.Collect();
+        GC.SuppressFinalize(this);
+
+        GetPageYetkiKontrol();
+
+        await GetAyarlar();
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        admin = PersonelManager.Personel.Admin;
+        pageHeader = "Aktif İşlem  ( Ist. : " + istKodu + " )";
+        GetDataListPro();
+        IsLoaded = false;
+        GenerateQRCode();
+        timer = new System.Threading.Timer(async (object? stateInfo) => {
+            GenerateQRCode();
+            await InvokeAsync(StateHasChanged);
+        }, new System.Threading.AutoResetEvent(false), 60000, 60000);
+
+
+        GC.Collect();
+        GC.SuppressFinalize(this);
+    }
+
+    protected override async Task OnParametersSetAsync() {
+        if (Refresh == true) {
+            await GetDataList();
+        }
+    }
+
+
+    void AutoCollapseDetailRow_Changed(bool newValue) {
+        AutoCollapseDetailRow = newValue;
+        if (newValue) {
+            myGrid2.BeginUpdate();
+            myGrid2.CollapseAllDetailRows();
+            // myGrid2.ExpandDetailRow(0);
+            myGrid2.EndUpdate();
+        }
+    }
+    private async Task GetDataList(string sorgu = "") {
+        GetDataListPro();
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+    private async void GetDataListPro() {
+        var rs = await mng.GetIstasyonHareketList(" where HR.Durumu='" + IstasyonTakipHareketDurumuTuru.Aktif.ToString() + "' and HR.IstasyonKodu='" + istKodu.Trim() + "' ");
+        if (!rs.Success) {
+            MesajHataToast(rs.Message);
+            return;
+        }
+        if (rs.Data.Count <= 0) {
+            MesajBilgi("Aktif işlem Bulunamadı .");
+            GitAnaSayfa();
+        } else {
+            Model = rs.Data.FirstOrDefault();
+            await GetPlanlanaStokList();
+            await GetStokHareketYoksaOlustur(mdlPlanlanaStokList);
+            await GetReceteStokList();
+            await GetAciklamaList();
+            komutlarCaption = "Seçili İşlem : " + Model.OperasyonAdi + "(" + Model.ReceteAdi + " )";
+            aktifIslemCaption = "Aktif İşlem : " + Model.OperasyonAdi + "(" + Model.ReceteAdi + " )";
+        }
+    }
+    private async Task GetAyarlar() {
+        var rs = await genelService.GetAyarList(" where Modul='IstasyonUretim' and Grup='Istasyon'");
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        var ayars = rs.Data;
+        foreach (var itm in ayars) {
+            if (itm.Kodu == "UrunBilgiGoster") {
+
+                if (itm.Deger.Trim() == "1") {
+                    UrunBilgiGoster = true;
+                } else {
+                    UrunBilgiGoster = false;
+                }
+            }
+            if (itm.Kodu == "AciklamaGoster") {
+
+                if (itm.Deger.Trim() == "1") {
+                    AciklamaGoster = true;
+                } else {
+                    AciklamaGoster = false;
+                }
+            }
+            if (itm.Kodu == "MiktarGoster") {
+
+                if (itm.Deger.Trim() == "1") {
+                    MiktarGoster = true;
+                } else {
+                    MiktarGoster = false;
+                }
+            }
+            if (itm.Kodu == "PartiLotGoster") {
+                if (itm.Deger.Trim() == "1") {
+                    PartiLotGoster = true;
+                } else {
+                    PartiLotGoster = false;
+                }
+            }
+            if (itm.Kodu == "MalKabulKullan") {
+                if (itm.Deger.Trim() == "1") {
+                    MalKabulKullan = true;
+                } else {
+                    MalKabulKullan = false;
+                }
+            }
+            if (itm.Kodu == "MamulFiresiKullanma") {
+                if (itm.Deger.Trim() == "1") {
+                    MamulFiresiKullanma = true;
+                } else {
+                    MamulFiresiKullanma = false;
+                }
+            }
+            if (itm.Kodu == "OlcumDegeri1") {
+                if (itm.Deger != null) {
+                    OlcumDegeri1 = itm.Deger;
+                }
+            }
+            if (itm.Kodu == "OlcumDegeri2") {
+                if (itm.Deger != null) {
+                    OlcumDegeri2 = itm.Deger;
+                }
+            }
+            if (itm.Kodu == "OlcumDegeri3") {
+                if (itm.Deger != null) {
+                    OlcumDegeri3 = itm.Deger;
+                }
+            }
+            if (itm.Kodu == "OlcumDegeri4") {
+                if (itm.Deger != null) {
+                    OlcumDegeri4 = itm.Deger;
+                }
+            }
+            if (itm.Kodu == "OlcumDegeri5") {
+                if (itm.Deger != null) {
+                    OlcumDegeri5 = itm.Deger;
+                }
+            }
+        }
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+
+    private async Task GetPlanlanaStokList() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        var rs = await mng.GetStokPlanlanByUrtIstId(Model.UrIId);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        mdlPlanlanaStokList = rs.Data;
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+
+    private async Task GetReceteStokList() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        var rs = await mng.GetReceteStoklar(Model.ReceteKodu);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        mdlReceteStokList = rs.Data;
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+    private async Task GetAciklamaList() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        var rs = await aciklamaService.GetAciklamaDegerListUrIId(Model.UrIId);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        aciklamaList = rs.Data;
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+
+    private async Task GetStokHareketYoksaOlustur(List<PlanlananStokModel> plnStoklis) {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        if (plnStoklis.Count <= 0)
+            return;
+        var rs = await mng.GetStokHareketYoksaOlustur(plnStoklis, Model.UrIId, userCode, MalKabulKullan);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        mdlStokList = rs.Data;
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+    private async Task GetStokHareketList() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        var rs = await mng.GetStokHareketByUrIId(Model.UrIId, MalKabulKullan);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        mdlStokList = rs.Data;
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+
+    async void BtnStok_Sec(string stokkodu) {
+        await Stok_Degistir(aktifPlanlananStok.UrIId, aktifPlanlananStok.UrSTId, aktifPlanlananStok.StokKodu, aktifPlanlananStok.StokAdi, aktifPlanlananStok.Beden);
+    }
+
+    async void BtnStok_Sec(GridDataColumnCellDisplayTemplateContext cont) {
+        if (Model.UretimMiktari > 0) {
+            MesajBilgi("Üretimi başlayan İşlem'de stok değiştirilemez.");
+            return;
+        }
+        var rs = cont.DataItem as PlanlananStokModel;
+        await Stok_Degistir(rs.UrIId, rs.UrSTId, rs.StokKodu, rs.StokAdi, rs.Beden);
+    }
+    async void BtnStok_SecDetay(Guid? urIId, Guid? urSTId, ReceteStok stk) {
+        if (Model.UretimMiktari > 0) {
+            MesajBilgi("Üretimi başlayan İşlem'de stok değiştirilemez.");
+            return;
+        }
+        var d = stk;
+        await Stok_Degistir(urIId, urSTId, stk.StokKodu, stk.StokAdi, stk.Beden);
+    }
+
+    private async Task Stok_Degistir(Guid? urIId, Guid? urSTId, string stokkodu, string stokadi, string beden) {
+        IstasyonTakipStokHareket newmdl = new IstasyonTakipStokHareket() { UrIId = urIId, UrSTId = urSTId, StokKodu = stokkodu, StokAdi = stokadi, Beden = beden };
+        var rs = await mng.SetKullanilanStokDegistir(newmdl);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        /* kullanilan stokları yenile */
+        await GetStokHareketList();
+        this.StateHasChanged();
+    }
+
+
+    private void Grid_FocusedRowChangedPlanlanan(GridFocusedRowChangedEventArgs e) {
+        aktifPlanlananStok = e.DataItem as PlanlananStokModel;
+        if (aktifPlanlananStok == null)
+            return;
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        var f = e.DataItem as IstasyonTakipStokHareket;
+        FireParti = f?.Parti?.ToString();
+        FireLot = f?.Lot.ToString();
+    }
+    private async Task BtnDurdur_Click() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        ShowDurdurmaIslemBaslat = true;
+        this.StateHasChanged();
+    }
+
+
+    private async void BtnDurdur_Invoke(IstasyonTakipHareketLog log, IstasyonAciklama? aciklama) {
+        var rs = await mng.GetIstasyonHareket(" where HR.Id ='" + Model.Id + "'");
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        if (rs.Data != null && rs.Data.UrIId == Model.UrIId) {
+            var dt = rs.Data;
+            dt.Durumu = IstasyonTakipHareketDurumuTuru.Durduruldu.ToString();
+            log.Turu = "Durdur";
+            log.Tarih = DateTime.Now;
+            log.KayitTarihi = DateTime.Now;
+            log.KayitEden = userCode;
+            log.UrId = dt.UrId;
+            log.UrIId = dt.UrIId;
+            log.IstHrId = dt.Id;
+            var rsAkt = mng.SaveHareket(dt, log);
+            if (!rsAkt.Success) {
+                MesajHata(rsAkt.Message);
+                return;
+            }
+            var rsSms = await smsService.SendSms(dt, log, aciklama, userCode);
+            if (!rsSms.Success) {
+                MesajHataToast(rsSms.Message);
+                Task.Delay(3000).Wait();
+            } else if (!string.IsNullOrEmpty(rs.Message)) {
+                MesajBilgiToast(rsSms.Message);
+                Task.Delay(1000).Wait();
+            }
+            GitAnaSayfa();
+        }
+    }
+
+    private async Task BtnMamulGiris_Click() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        MamulFisTuru = IstasyonTakipHareketDetayTuru.MamulGiris;
+        ShowMamulGiris = true;
+        this.StateHasChanged();
+
+    }
+    private async Task BtnFireGiris_Click() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        MamulFisTuru = IstasyonTakipHareketDetayTuru.FireMamulGiris;
+        ShowMamulGiris = true;
+        this.StateHasChanged();
+
+    }
+
+    private async Task BtnUretimBitir_Click() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        MamulFisTuru = IstasyonTakipHareketDetayTuru.UretimBitis;
+        ShowMamulGiris = true;
+        this.StateHasChanged();
+
+    }
+    private async Task BtnOlcumGiris_Click() {
+        if (Model == null || Model.Id == null || Model.Id == Guid.Empty)
+            return;
+        ShowOlcumGiris = true;
+        this.StateHasChanged();
+
+    }
+    private async Task BtnMamulGiris_Invoke(IstasyonTakipHareketDetay detay) {
+        detay.Personel = userCode;
+        if (detay.Tarih == null)
+            detay.Tarih = DateTime.Now;
+        if (detay.KayitTarihi == null)
+            detay.KayitTarihi = DateTime.Now;
+        if (string.IsNullOrEmpty(detay.KayitEden))
+            detay.KayitEden = userCode;
+
+        var rsSave = mng.SaveStokHareketDetayUretimGiris(detay);
+        if (!rsSave.Success) {
+            MesajHata(rsSave.Message);
+            return;
+        }
+        if (detay.Turu == IstasyonTakipHareketDetayTuru.UretimBitis.ToString()) {
+            var rs = await mng.GetIstasyonHareket(" where HR.Id ='" + Model.Id + "'");
+            if (!rs.Success) {
+                MesajHata(rs.Message);
+                return;
+            }
+            if (rs.Data != null && rs.Data.UrIId == Model.UrIId) {
+                var dt = rs.Data;
+                dt.Durumu = IstasyonTakipHareketDurumuTuru.Bitti.ToString();
+                IstasyonTakipHareketLog log = new IstasyonTakipHareketLog();
+                log.Turu = "Bitiş";
+                log.Tarih = DateTime.Now;
+                log.KayitTarihi = DateTime.Now;
+                log.KayitEden = userCode;
+                log.UrId = dt.UrId;
+                log.UrIId = dt.UrIId;
+                log.IstHrId = dt.Id;
+                var rsAkt = mng.SaveHareket(dt, log);
+                if (!rsAkt.Success) {
+                    MesajHata(rsAkt.Message);
+                    return;
+                }
+                GitAnaSayfa();
+            }
+        }
+        GitAktifIslemSayfa();
+    }
+    private async Task BtnFireStokGiris_Click(IstasyonTakipStokHareket mdl) {
+        if (mdl == null)
+            return;
+        ShowStokFireGiris = true;
+        stokFireHareket = mdl;
+    }
+    private async Task BtnFireStokList_Click() {
+        firelistclickmi = true;
+        await frmFireList.ShowForm(Model.Id);
+    }
+
+    bool firelistclickmi = false;// acordion tıklamayı devre dışı bırak
+
+    void AccordionBeforeCollapse(AccordionItemCancelEventArgs args) {
+        if (firelistclickmi) {
+            firelistclickmi = false;
+            args.Cancel = true;
+        }
+    }
+    private async Task BtnStokFireGiris_Invoke(IstasyonTakipHareketDetay detay) {
+        detay.Personel = userCode;
+        if (detay.Tarih == null)
+            detay.Tarih = DateTime.Now;
+        if (detay.KayitTarihi == null)
+            detay.KayitTarihi = DateTime.Now;
+        if (string.IsNullOrEmpty(detay.KayitEden))
+            detay.KayitEden = userCode;
+        var rsSave = mng.SaveStokHareketDetay(detay);
+        if (!rsSave.Success) {
+            MesajHata(rsSave.Message);
+            return;
+        }
+    }
+
+    private void GitAnaSayfa() {
+        Nav.NavigateTo("/", true);
+    }
+    private void GitAktifIslemSayfa() {
+        Nav.NavigateTo("aktifislemler", false);
+    }
+    private void GitDurdurulanIslemSayfa() {
+        Nav.NavigateTo("durdurulanislemler", false);
+    }
+    private void GitBekleyenIslemSayfa() {
+        Nav.NavigateTo("bekleyenislemler", false);
+    }
+    #region yetkiler
+    bool GetPageYetkiKontrol() {
+        if (GetYetkiKontrolIzin(true, PersonelManager.Personel.IstasyonPersoneli)
+        ) {
+            return true;
+        }
+        GoBack();
+        return false;
+    }
+    private async void GoBack() {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+    bool GetYetkiKontrolIzin(bool siteYetki, bool userYetki) {
+        if (!siteYetki) {
+            return false;
+        }
+        // adminse direk yetki ver
+        if (PersonelManager.Admin) {
+            return true;
+        }
+        if (!userYetki) {
+            return false;
+        }
+        return true;
+    }
+    #endregion
+    #region QuerCode Kontrol
+    string? QRCodeText = "";
+    string QRByte = "";
+    public async void GenerateQRCode() {
+        GC.Collect();
+        GC.SuppressFinalize(this);
+        QRCodeText = userCode + ";" + istKodu + ";" + DateTime.Now.ToString("dd.MM.yyyy HH:mm") + ";" +
+        Model?.ReceteKodu.ToString() + ";" + Model?.ReceteAdi.ToString() + ";" + Model?.PlanlananMiktar.ToString() + ";" + Model?.Id.ToString() + ";";
+        if (!string.IsNullOrEmpty(QRCodeText)) {
+            QRByte = QuerCodeManager.GetQuerCode(QRCodeText);
+            await InvokeAsync(() => {
+                StateHasChanged();
+            });
+
+            GC.Collect();
+            GC.SuppressFinalize(this);
+        }
+    }
+    #endregion
+}
+
+
+<style>
+    .dxbl-gridlayout-item
+
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+
+    .mygridcss {
+        min-height: 200px !important;
+    }
+
+    .dxbl-grid .mygridcss {
+        min-height: 200px !important;
+        width: 99%;
+    }
+
+    .dxbl-fl .dxbl-fl-item .dxbl-fl-ctrl-nc, .dxbl-fl .dxbl-fl-item .dxbl-fl-empty-caption + .dxbl-fl-ctrl {
+        margin-top: 0px !important;
+    }
+
+    .mybtn {
+        min-width: 100px;
+        min-height: 50px;
+        margin-left: 3px;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-left: 10px;
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin-bottom: 3px;
+        text-align: center;
+    }
+
+    .mytxtsize {
+        font-weight: 500;
+        font-size: 1.2rem;
+        text-align: center;
+    }
+
+    .dxbl-group-header .dxbl-accordion-group-header {
+        height: 33px;
+    }
+
+    .dxbl-accordion-item-content {
+        height: 30px;
+        padding: 1px;
+    }
+
+    .dxbl-accordion-item-text {
+        font-size: 14px;
+        margin: 0px;
+    }
+
+    td {
+        font-size: 12px !important;
+    }
+</style>

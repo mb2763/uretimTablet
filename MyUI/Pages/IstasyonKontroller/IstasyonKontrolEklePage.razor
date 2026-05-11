@@ -1,0 +1,163 @@
+﻿@page "/istasyonkontrolekle"
+
+@inject IStokService stokService
+<PageTitle>@AyarManager.SiteAyari.SiteAdi &nbsp; Ana Sayfa</PageTitle>
+@inherits BasePage
+@****@
+
+<style>
+
+    .mybtnx {
+        min-width: 100px;
+        min-height: 36px;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-left: 10px;
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin-bottom: 3px;
+        text-align: center;
+    }
+
+</style>
+@****@
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (IsLoaded) {
+    <MyCircleLoading />
+}
+else { 
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPageBody>
+        <Item>
+            <MyPageHeader Caption="İstasyon Kontrol Ekle" ShowBackIcon="true" MinHeight="60px" FontSize="1.5rem" /> 
+            <MyBarcodeScanner ShowPopup="ShowBarcodeReader" SelectDataSuccess="@BarcodeSuccess"></MyBarcodeScanner>
+            <div>
+                <MyCardIstasyonKontrolAdd Personel="@personel" IstasyonKodu="@istasyonkodu" Tarih="@tarih" ReceteKodu="@recetekodu" ReceteAdi="@receteadi" Miktar="@miktar" Barcode="@barcode"></MyCardIstasyonKontrolAdd>
+
+                @if (!IsMobile) {
+                    @* primary success info warning  danger *@
+                    <div class="btn-group-sm mr-2" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:60px;">
+                        <button type="button" class="btn btn-primary mybtnx" @onclick="@ShowBarcode"><span class="mytxtsize">Barkod Oku</span></button>
+                        @if (!kaydetGizle) {
+                            <button type="button" class="btn btn-danger mybtnx" @onclick="@KontrolKaydet"><span class="mytxtsize">Kaydet</span></button>
+                        }
+                    </div>
+                }
+                else {
+                    <button type="button" class="btn btn-primary mybtnx" @onclick="@ShowBarcode"><span class="mytxtsize">Barkod Oku</span></button>
+                    @if (!kaydetGizle) {
+                        <button type="button" class="btn btn-danger mybtnx" @onclick="@KontrolKaydet"><span class="mytxtsize">Kaydet</span></button>
+                    }
+
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(barcode)) {
+                <br /> <span>Okunan : @barcode</span>
+            }
+        </Item>
+    </MyPageBody>
+}
+
+@code {
+
+    [Inject]
+    public IIstasyonKontrolService service { get; set; }
+    bool ShowBarcodeReader = false;
+    string barcode = "";
+    string istasyonkodu = "";
+    string tarih = "";
+    string recetekodu = "";
+    string receteadi = "";
+    string miktar = "";
+    string personel = "";
+    bool kaydetGizle = true;
+
+    protected override Task OnInitializedAsync() {
+        IsLoaded = false;
+        return base.OnInitializedAsync();
+    }
+    public void BarcodeSuccess(string _barcode) {
+        barcode = _barcode;
+        ShowBarcodeReader = false;
+        BarkodCevir(barcode);
+        kaydetGizle = false;
+
+    }
+    public void ShowBarcode() {
+        ShowBarcodeReader = true;
+    }
+    public void KontrolKaydet() {
+
+        DateTime? date = null;
+        if (IsDateTime(tarih)) {
+            date = Convert.ToDateTime(tarih);
+        }
+        IstasyonKontrol kon = new IstasyonKontrol() {
+                Id = MyGuid.NewGuid(),
+                IstasyonKodu = istasyonkodu,
+                ReceteKodu = recetekodu,
+                ReceteAdi = receteadi,
+                Miktar = miktar.All(char.IsDigit) ? Convert.ToDouble(miktar) : 0,
+                KayitEden = personel,
+                KayitTarihi = DateTime.Now,
+            };
+        kon.Tarih = date;
+        var rs = service.SaveKontrol(kon);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        barcode = "";
+        istasyonkodu = "";
+        tarih = "";
+        recetekodu = "";
+        receteadi = "";
+        miktar = "";
+        personel = "";
+        kaydetGizle = true;
+    }
+
+    public bool IsDateTime(string date) {
+        if (string.IsNullOrEmpty(date)) return false;
+        return DateTime.TryParse(date, out DateTime dateTime);
+    }
+    public async void BarkodCevir(string barkodu) {
+        if (!string.IsNullOrEmpty(barkodu)) {
+            int sira = 0;
+            string[] str = barkodu.Split(';');
+            personel = str[sira++];
+            istasyonkodu = str[sira++];
+            tarih = str[sira++];
+            recetekodu = str[sira++];
+            receteadi = str[sira++];
+            miktar = str[sira++];
+
+        }
+
+        //var rs = await stokService.GetStokModelByBarkodu(barkodu);
+        //if (!rs.Success) {
+        //    MesajHata(rs.Message);
+        //}
+        //if (rs.Data == null) {
+        //    stokkodu = "";
+        //    stokadi = "";
+        //    depomiktar = "";
+        //    this.StateHasChanged();
+        //    MesajBilgiToast("Stok Bulunamadı.");
+        //}
+        //else {
+        //    try {
+        //        stokkodu = rs.Data.StokKodu;
+        //        stokadi = rs.Data.StokAdi;
+        //        depomiktar = rs.Data.DepoMiktar.ToString();
+        //        this.StateHasChanged();
+        //    }
+        //    catch (Exception) {
+
+        //    }
+
+        //}
+
+    }
+}

@@ -1,0 +1,141 @@
+﻿@inherits BasePage
+@inject IstasyonTakipManager mng
+<style>
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+    .mygridcss {
+        min-height: 200px !important;
+    }
+    .dxbl-grid .mygridcss {
+        min-height: 200px !important;
+        width: 99%;
+    }
+    .dxbl-fl .dxbl-fl-item .dxbl-fl-ctrl-nc, .dxbl-fl .dxbl-fl-item .dxbl-fl-empty-caption + .dxbl-fl-ctrl {
+        margin-top: 0px !important;
+    }
+    .mybtn {
+        min-width: 100px;
+        min-height: 76px;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-left: 10px;
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin-bottom: 3px;
+        text-align: center;
+    }
+    .mytxtsize {
+        font-weight: 500;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+</style>
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+   
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Stok Fireler" OkButtonText="Onay" CancelButtonText="Çıkış"
+          WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="460" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:600px; min-height:300px;">
+                <DxGrid @ref="myGrid" Data="@Models"
+                    CssClass="mygridcss w-100"
+                    PageSize="10"
+                    PageSizeSelectorItems="@(new int[] { 5, 10, 20, 50, 100  })"
+                    PagerPosition="GridPagerPosition.Bottom"
+                    PageSizeSelectorVisible="true"
+                    PageSizeSelectorAllRowsItemVisible="true"
+                    PagerNavigationMode="PagerNavigationMode.InputBox"
+                    LayoutAutoLoading="Grid_LayoutAutoLoading"
+                    LayoutAutoSaving="Grid_LayoutAutoSaving"
+                    CustomizeElement="Grid_CustomizeElement" 
+                    RowClick="Grid_RowClick"
+                    RowDoubleClick="Grid_RowDoubleClick"
+                    FocusedRowEnabled="true"
+                    ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                    AutoCollapseDetailRow="true"
+                    DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                    @oncontextmenu:preventDefault>
+                    <Columns> 
+                        <DxGridDataColumn FieldName="Tarih" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" SortIndex="0" /> 
+                        <DxGridDataColumn FieldName="Turu" Width="100" MinWidth="80" />
+                        <DxGridDataColumn FieldName="StokKodu" Width="100" MinWidth="80" /> 
+                        <DxGridDataColumn FieldName="StokAdi" Width="150" MinWidth="80" /> 
+                        <DxGridDataColumn FieldName="FireMiktar" Caption="Fire Miktari" Width="60" MinWidth="60" DisplayFormat="N2" />                       
+                        <DxGridDataColumn FieldName="Aciklama" Caption="Açıklama" Width="100" MinWidth="80"   />                       
+                    </Columns>
+                </DxGrid>
+            </div>
+        </PageContent>
+    </MyWindow>
+}
+@code {
+    [Parameter]  public Guid? Id { get; set; }
+    List<IstasyonTakipHareketDetay> Models; 
+
+    bool kaydetButonuGoster = false; 
+    string windowWidth = "90%";
+    string pageHeader = "Üretim Giriş"; 
+    string pageHeight = "350";
+    const string GridKayitAdi = "Grid-AktifIslemStokFireListPage-Data";
+
+   
+    protected override async Task OnInitializedAsync() {  
+        if (IsMobile) {
+            windowWidth = "95%";
+        }
+        else {
+            windowWidth = "700";
+        } 
+        IsLoaded = false;
+    }
+    bool refreshData = true;
+    protected override void OnAfterRender(bool firstRender) {
+        if (firstRender) { 
+            
+        }
+        if (!ShowPopup) {
+            IsLoaded = true;
+            refreshData = true;
+            return;
+        }
+        if (refreshData) {
+            IsLoaded = true;
+            // Bagla();
+            refreshData = false;
+            IsLoaded = false;
+            this.StateHasChanged();
+        }
+    }
+     
+    
+    
+     async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+         
+        }
+        else {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click() {
+      
+    }
+     
+    async Task<bool> KayitKontrol() { 
+        //if (string.IsNullOrEmpty(Model.KasaHizmetKodu)) {   MesajBilgi("Kasa-Banka Seçiniz");  return false;   } 
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md) {
+
+    }
+
+}

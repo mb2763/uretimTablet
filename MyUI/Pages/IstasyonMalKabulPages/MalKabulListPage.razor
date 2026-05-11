@@ -1,0 +1,321 @@
+﻿@page "/malkabullist"
+@inherits BasePage
+@inject IstasyonMalKabulManager mng
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+
+@if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPageBody>
+        <Item>
+            <MyPageHeader Caption="@pageHeader" ShowBackIcon="true" MinHeight="60px" FontSize="1.5rem" />
+            <div class="cw-480">
+                <div class="input-group col" style="padding:3px;">
+                    <div class="col-md-6">
+                        <MyDateEdit Caption="Başlangıç" @bind-Value="@sorguTrh1" />
+                    </div>
+                    <div class="col-md-6">
+                        <MyDateEdit Caption="Bitiş" @bind-Value="@sorguTrh2" />
+                    </div>
+                </div>
+                <div class="input-group col" style="padding:3px;">
+
+                    <div class="col-md-6">
+                        <MyTextBox Caption="Ara" @bind-Value="@sorguAra" />
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-success" style="margin-left:110px; min-width:200px;" onclick="@GetDataList">
+                            Ara
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <MyCheckBox TrueCaption="Bekleyenler" FalseCaption="Tümü" CheckState="@bekleyenler" CheckedChangedInvokeFunction="Bekleyen_ChcChanged"></MyCheckBox>
+                    </div>
+                </div> 
+                
+                <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                    <Items>
+
+                        <DxAccordionItem Text=@($"Istasyon MalKabul Listesi") Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:650px; min-height:300px;">
+                                    <DxGrid @ref="myGrid" Data="@mdlList"
+                                            CssClass="w-100"
+                                            PageSize="10"
+                                            PageSizeSelectorItems="@(new int[] { 5, 10, 20, 50, 100  })"
+                                            PagerPosition="GridPagerPosition.Bottom"
+                                            PageSizeSelectorVisible="true"
+                                            PageSizeSelectorAllRowsItemVisible="true"
+                                            PagerNavigationMode="PagerNavigationMode.InputBox"
+                                            LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                            LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                            CustomizeElement="Grid_CustomizeElement"
+                                            FocusedRowChanged="Grid_FocusedRowChanged"
+                                            RowClick="Grid_RowClick"
+                                            RowDoubleClick="Grid_RowDoubleClick"
+                                            FocusedRowEnabled="true"
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            AutoCollapseDetailRow="true"
+                                            DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                    @oncontextmenu:preventDefault>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="Id" Caption="Detay" AllowSort="false" Width="70">
+                                                <CellDisplayTemplate Context="gridCellContext">
+                                                    <button class="btn btn-secondary grid-btn-link" @onclick="() => BtnDetayGoster_Click((UretimStokFisModel)gridCellContext.DataItem)"><span>Detay</span></button>
+                                                </CellDisplayTemplate>
+                                            </DxGridDataColumn>
+                                            <DxGridDataColumn FieldName="UrId" Width="100" MinWidth="80" Visible=false />
+                                            <DxGridDataColumn FieldName="IsEmriNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="IsEmriKodu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="IstasyonKodu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="IstasyonAdi" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="Tarih" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" SortIndex="0" />
+                                            <DxGridDataColumn FieldName="Durumu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="EvrakNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="BelgeNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="Personel" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="KayitTarihi" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" />
+                                            <DxGridDataColumn FieldName="DegistirmeTarihi" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" />
+                                        </Columns>
+
+                                    </DxGrid>
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+                        <DxAccordionItem Text=@($"Istasyon MalKabul Detay") Context="AcordContext2" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:650px; min-height:300px;">
+                                    <DxGrid @ref="myGridDetay" Data="@detayListDisplay"
+                                            CssClass="w-100"
+                                            PageSize="10"
+                                            PageSizeSelectorItems="@(new int[] { 5, 10, 20, 50, 100  })"
+                                            PagerPosition="GridPagerPosition.Bottom"
+                                            PageSizeSelectorVisible="true"
+                                            PageSizeSelectorAllRowsItemVisible="true"
+                                            PagerNavigationMode="PagerNavigationMode.InputBox"
+                                            LayoutAutoLoading="DetayGrid_LayoutAutoLoading"
+                                            LayoutAutoSaving="DetayGrid_LayoutAutoSaving"
+                                            CustomizeElement="DetayGrid_CustomizeElement"
+                                            FocusedRowEnabled="true"
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            AutoCollapseDetailRow="true"
+                                            DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                    @oncontextmenu:preventDefault>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="Id" Width="100" MinWidth="80" Visible=false />
+                                            <DxGridDataColumn FieldName="FisId" Width="100" MinWidth="80" Visible=false />
+                                            <DxGridDataColumn FieldName="StokKodu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="StokAdi" Width="180" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="CikisMiktar" Caption="Miktar" Width="100" MinWidth="80" DisplayFormat="N2" />
+                                            <DxGridDataColumn FieldName="Birimi" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="PartiNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="LotNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="TakipKodu1" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="TakipKodu2" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="TakipKodu3" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="BarGui" Width="100" MinWidth="80" Visible=false />
+                                        </Columns>
+
+                                    </DxGrid>
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+                    </Items>
+                </DxAccordion>
+            </div>
+        </Item>
+    </MyPageBody>
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi" />
+    <GridContextMenuContainer Grid="myGridDetay" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdiDetay" />
+
+}
+@code {
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Refresh")]
+    public bool Refresh { get; set; }
+
+    UretimStokFisModel aktifMdl;
+    List<UretimStokFisModel> mdlList;
+    List<UretimStokFisHareket> detayList;
+    List<UretimStokFisHareket> detayListDisplay;
+
+    const string GridKayitAdi = "Grid-IstasyonMalKabulListPage-Data";
+    const string GridKayitAdiDetay = "Grid-IstasyonMalKabulDetayListPage-Data";
+    string sorguAra = "";
+    DateTime? sorguTrh1;
+    DateTime? sorguTrh2;
+
+    string userCode = "";
+    string istKodu = "";
+    bool admin = false;
+    bool bekleyenler = true;
+    string pageHeader = "Istasyon MalKabul Listesi";
+
+    protected override async void OnInitialized() {
+        GetPageYetkiKontrol();
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        admin = PersonelManager.Personel.Admin;
+        await GetDataList();
+        IsLoaded = false;
+    }
+    protected override async void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+            await JSRuntime.InvokeVoidAsync("openFullscreen");
+        }
+
+    }
+    protected override async Task OnParametersSetAsync() {
+        if (Refresh == true) {
+            await GetDataList();
+        }
+    }
+    private async Task GetDataList() {
+        GetDataListPro();
+        Task.Delay(100).Wait();
+        this.StateHasChanged();
+    }
+    private async Task GetDataList2(string sorgu2 = "") {
+        GetDataListPro();
+        Task.Delay(100).Wait();
+        this.StateHasChanged();
+    }
+
+    private async void GetDataListPro() {
+
+        string sql = $" where  1 =  1  ";
+        if (sorguAra != null) {
+            string t = sorguAra;
+            sql = sql + $" and (UrI.IstasyonKodu Like('%{sorguAra}%') or UrI.IstasyonAdi Like('%{sorguAra}%') or Ur.SiparisKodu Like('%{sorguAra}%') or Ur.IsEmriNo Like('%{sorguAra}%') )";
+        }
+        if (sorguTrh1 != null) {
+            string t = sorguTrh1?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(UF.Tarih as Date) >='{t}'";
+        }
+        if (sorguTrh2 != null) {
+            string t = sorguTrh2?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(UF.Tarih as Date) <='{t}'";
+        }
+        if (bekleyenler)
+        {
+            sql = sql + $" and  coalesce(UF.Durumu,'')='Beklemede'";
+        }
+        string orderby = " ORDER BY UF.Tarih Desc ";
+
+        var rs = await mng.GetFisList(sql + orderby);
+        if (!rs.Success) {
+            MesajHataToast(rs.Message);
+            return;
+        }
+        mdlList = rs.Data;
+    }
+    private async void GetDetayList(Guid? id) {
+
+        var rs = await mng.GetStokHareketByFisId(id);
+        if (!rs.Success) {
+            MesajHataToast(rs.Message);
+            return;
+        }
+        detayList = rs.Data;
+        ComputeDetayListDisplay();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    void ComputeDetayListDisplay() {
+        if (detayList == null) { detayListDisplay = null; return; }
+        detayListDisplay = detayList
+            .GroupBy(h => new { h.StokKodu, h.PartiNo, h.LotNo })
+            .Select(g => {
+                var first = g.First();
+                return new UretimStokFisHareket {
+                    Id = first.Id,
+                    FisId = first.FisId,
+                    StokKodu = first.StokKodu,
+                    StokAdi = first.StokAdi,
+                    CikisMiktar = g.Sum(x => x.CikisMiktar),
+                    GirisMiktar = g.Sum(x => x.GirisMiktar),
+                    Birimi = first.Birimi,
+                    PartiNo = first.PartiNo,
+                    LotNo = first.LotNo,
+                    TakipKodu1 = first.TakipKodu1,
+                    TakipKodu2 = first.TakipKodu2,
+                    TakipKodu3 = first.TakipKodu3,
+                    BarGui = first.BarGui,
+                };
+            })
+            .ToList();
+    }
+    private void BtnDetayGoster_Click(UretimStokFisModel fis) {
+        if (fis != null) {
+            GetDetayList(fis.Id);
+            StateHasChanged();
+        }
+
+    }
+    private void Bekleyen_ChcChanged(bool e) {
+        bekleyenler = e ;
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        aktifMdl = e.DataItem as UretimStokFisModel;
+    }
+    #region yetkiler
+    bool GetPageYetkiKontrol() {
+        if (GetYetkiKontrolIzin(true, PersonelManager.Personel.IstasyonPersoneli)
+        ) {
+            return true;
+        }
+        GoBack();
+        return false;
+    }
+    private async void GoBack() {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+    bool GetYetkiKontrolIzin(bool siteYetki, bool userYetki) {
+        if (!siteYetki) {
+            return false;
+        }
+        // adminse direk yetki ver
+        if (PersonelManager.Admin) {
+            return true;
+        }
+        if (!userYetki) {
+            return false;
+        }
+        return true;
+    }
+    #endregion
+}
+
+<style>
+    .dxbl-grid {
+        min-height: 300px;
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+
+    .mygrdbtn {
+        min-height: 70px;
+    }
+
+    .mybtn {
+        min-width: 150px;
+        min-height: 76px;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-left: 10px;
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin-bottom: 3px;
+        text-align: center;
+    }
+
+    .mytxtsize {
+        font-weight: 500;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+</style>

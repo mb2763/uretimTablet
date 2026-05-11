@@ -1,0 +1,21 @@
+## .NET / ASP.NET Core / Blazor
+bin/
+obj/
+.vs/
+*.user
+*.suo
+out/
+publish/
+
+## NuGet
+*.nupkg
+project.lock.json
+artifacts/
+
+## Windows
+Thumbs.db
+Desktop.ini
+
+## Logs
+*.log
+Logs/

@@ -1,0 +1,109 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@namespace MyUI.Pages
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <base href="~/" />
+    <link href="_content/DevExpress.Blazor.Themes/blazing-berry.bs5.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+    <link href="MyUI.styles.css" rel="stylesheet" />
+    <link href="_content/Blazored.Toast/blazored-toast.min.css" rel="stylesheet" />
+    <link href="_content/My.Blazor/css/component.css" rel="stylesheet" /> 
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/zxingjs.index.min.js"></script>
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/BlazorBarcodeScanner.js"></script>
+
+    <script>
+
+            function selectAll(inputId) {
+                var myInput = document.querySelector("#" + inputId + " input");
+                if (myInput.select)
+                    myInput.select();
+            }
+
+          function openFullscreen() {
+            var elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.mozRequestFullScreen) { /* Firefox */
+                elem.mozRequestFullScreen();
+            } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) { /* IE/Edge */
+                elem.msRequestFullscreen();
+            }
+        }
+
+        function closeFullscreen() {
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            } else if (document.mozCancelFullScreen) {
+                document.mozCancelFullScreen();
+            } else if (document.webkitExitFullscreen) {
+                document.webkitExitFullscreen();
+            } else if (document.msExitFullscreen) {
+                document.msExitFullscreen();
+            }
+        }
+         
+    </script>
+    <component type="typeof(HeadOutlet)" render-mode="ServerPrerendered" />
+</head>
+<body>
+    @{
+        var isIEOrEdgeLegacy = Context.Request.Headers["User-Agent"]
+        .Any(userAgent => userAgent.Contains("MSIE") || userAgent.Contains("Trident") || userAgent.Contains("Edge/"));
+    }
+    @if (isIEOrEdgeLegacy) {
+        <component type="typeof(MyUI.Shared.BrowserNotSupported)" render-mode="Static" />
+    } else {
+
+
+        @RenderBody()
+
+        <div id="blazor-error-ui">
+            <environment include="Staging,Production">
+                Bir hata oluştu. Bu uygulama, yeniden yüklenene kadar yanıt vermeyebilir.
+            </environment>
+            <environment include="Development">
+                Bir hata oluştu. Bu uygulama, yeniden yüklenene kadar yanıt vermeyebilir.
+            </environment>
+            <a href="" class="reload">Reload</a>
+            <a class="dismiss">🗙</a>
+        </div>
+
+        @* <script src="_framework/blazor.server.js"></script>  *@
+
+        <script src="_framework/blazor.server.js" autostart="false"></script>
+        <script>
+            Blazor.start({
+                reconnectionOptions: {
+                    maxRetries: 30,
+                    retryIntervalMilliseconds: 2000
+                }
+            });
+            window.onFocus = (id) => {
+                var currInput = document.activeElement;
+                if (currInput.tagName.toLowerCase() == "input") {
+                    var inputs = document.getElementsByTagName("input");
+                    var currInput = document.activeElement;
+                    for (var i = 0; i < inputs.length; i++) {
+                        if (inputs[i] == currInput) {
+                            var next = inputs[i + 1];
+                            if (next && next.focus) {
+                                next.focus();
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        </script>
+
+
+    }
+</body>
+</html>

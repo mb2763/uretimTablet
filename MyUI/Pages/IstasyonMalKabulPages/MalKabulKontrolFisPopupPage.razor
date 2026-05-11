@@ -1,0 +1,125 @@
+﻿@inherits BasePage
+@inject IstasyonMalKabulManager mng
+ 
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else
+{
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="_ShowPopup"
+              PageHeader="@PageHeader"
+              OkButtonText="Onay"
+              ShowOkButton=false
+              WindowButtonClick="@WindowButtonClick"
+              Width="@windowWidth" Height="auto">
+        <PageContent>
+            <MyGridLayout RowCount="3" ColumnCount="6" ColumnWidths="@ColumnWidths()" RowHeights="@RowHeights( " 30", "*"  )">
+                <GridLayoutItems>
+                    <DxGridLayoutItem Row="0" Column="0" ColumnSpan="5">
+                        <Template>
+                            <DxTextBox @onkeydown="TxtAra_KeyDown" BindValueMode="BindValueMode.OnDelayedInput" InputDelay="1" @bind-Text="Sorgu" ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"></DxTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="0" Column="5" ColumnSpan="1">
+                        <Template>
+                            <DxButton SizeMode="SizeMode.Medium" RenderStyle="ButtonRenderStyle.Success" Click="@BtnAra_Click"><span class="oi oi-magnifying-glass"></span>Kontrol</DxButton>
+                        </Template>
+                    </DxGridLayoutItem> 
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+    </MyWindow> 
+}
+
+@code {
+
+    string PageHeader = "Fis Kontrol";
+    [Parameter] public EventCallback<UretimStokFisModel> SelectDataSuccess { get; set; }
+    private UretimStokFisModel Model { get; set; }
+    private UretimStokFisModel? selectedModel; 
+    string userCode = "";
+    string istKodu = "";
+    bool admin = false;
+    string windowWidth = "650";
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (IsMobile)
+        {
+            windowWidth = "99%";
+        }
+        else
+        {
+            windowWidth = "650";
+        }
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        admin = PersonelManager.Personel.Admin;
+        IsLoaded = false;
+    }
+
+    private async Task GetDataList( )
+    {
+        // Ur.IsEmriNo,Ur.SiparisKodu AS IsEmriKodu,
+        string sql = $" where  Ur.IsEmriNo='{Sorgu}'  and UrI.IstasyonKodu= '{istKodu}'  ";
+        var rs = await mng.GetFisFirst(sql);
+        if (!rs.Success)
+        {
+            MesajHata(rs.Message);
+            return;
+        }
+        Model = rs.Data;
+        if (Model!=null)
+        {
+            SelectDataBtn(Model);
+        }
+        else
+        {
+            MesajHata("Istasyona Ait Kayıt Bulunamadı.");
+        }
+        this.StateHasChanged();
+    }
+
+    private async void SelectData()
+    {
+        if (Model == null) return;
+        selectedModel = Model.Clone();
+        Model = new UretimStokFisModel();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Stok Fis Kontrol";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+
+    private async void CancelData()
+    {
+
+        Model = new UretimStokFisModel();
+        PageHeader = "Fis Kontrol";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+    private async void SelectDataBtn(UretimStokFisModel stk)
+    {
+        if (stk == null) return;
+        selectedModel = stk.Clone();
+        Model = new UretimStokFisModel();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Fis Kontrol";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+
+}
+<style>
+
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+</style>

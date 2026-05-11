@@ -1,0 +1,179 @@
+﻿@page "/istasyonhareketdetaylar-Istasyon"
+@inherits BasePage
+@inject IstasyonTakipManager mng
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (IsLoaded) {
+    <MyCircleLoading />
+}
+else { 
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" /> 
+    <MyPageBody>
+        <Item> 
+            <MyPageHeader Caption="@pageHeader" ShowBackIcon="true" MinHeight="60px" FontSize="1.5rem" />
+            <div class="cw-480">
+
+                <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                    <Items>
+                        <DxAccordionItem Text=@($"Filtre") Context="AcordContext0" Expanded="true">
+                            <ContentTemplate>
+                                <DxFormLayout>
+                                    <DxFormLayoutItem ColSpanMd="6">
+                                        <MyDateEdit Caption="Başlangıç" @bind-Value="@sorguTrh1" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="6">
+                                        <MyDateEdit Caption="Bitiş" @bind-Value="@sorguTrh2" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="6">
+                                        <MyTextBox Caption="Ara" @bind-Value="@sorguAra" />
+                                    </DxFormLayoutItem>
+                                    <DxFormLayoutItem ColSpanMd="6">
+                                        <MyComboBoxString SeparateCaption=""
+                                                          DataSource="@fisTuruList" @bind-Value="@fisTuru"
+                                                          Caption="İşlem Türü" SelectedItemChanged="@CmbKod_SelectedChanged">
+                                        </MyComboBoxString>
+                                    </DxFormLayoutItem>
+                                    @if (!IsMobile) {
+                                        <DxFormLayoutItem ColSpanMd="6">
+                                            @* mobil değilse butonu kaydır mak için *@
+                                        </DxFormLayoutItem>
+                                    }
+                                    <DxFormLayoutItem ColSpanMd="6">
+                                        <button class="btn btn-success" style="margin-left:110px; min-width:200px;" onclick="@GetDataList">
+                                            Ara
+                                        </button>
+                                    </DxFormLayoutItem>
+
+                                </DxFormLayout>
+                            </ContentTemplate>
+
+                        </DxAccordionItem>
+                        <DxAccordionItem Text=@($"İstasyon Hareket detay List") Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:650px; min-height:300px;">
+
+                                    <DxGrid @ref="myGrid" Data="@Models"
+                                            CssClass="mygridcss w-100"
+                                            PageSize="10"
+                                            PageSizeSelectorItems="@(new int[] { 5, 10, 20, 50, 100  })"
+                                            PagerPosition="GridPagerPosition.Bottom"
+                                            PageSizeSelectorVisible="true"
+                                            PageSizeSelectorAllRowsItemVisible="true"
+                                            PagerNavigationMode="PagerNavigationMode.InputBox"
+                                            LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                            LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                            CustomizeElement="Grid_CustomizeElement"
+                                            RowClick="Grid_RowClick"
+                                            RowDoubleClick="Grid_RowDoubleClick"
+                                            FocusedRowEnabled="true"
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            AutoCollapseDetailRow="true"
+                                            DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                    @oncontextmenu:preventDefault>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="Tarih" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" SortIndex="0" />
+                                            <DxGridDataColumn FieldName="Turu" Caption="İşlem Türü" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="StokKodu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="StokAdi" Width="150" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="Miktar" Caption="Miktari" Width="60" MinWidth="60" DisplayFormat="N2" />
+                                            <DxGridDataColumn FieldName="FireMiktar" Caption="Fire Miktari" Width="60" MinWidth="60" DisplayFormat="N2" />
+                                            <DxGridDataColumn FieldName="IptalMiktar" Caption="İptal Miktari" Width="60" MinWidth="60" DisplayFormat="N2" />
+                                            <DxGridDataColumn FieldName="Kodu" Caption="Kodu" Width="60" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="Personel" Caption="Personel" Width="60" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="Aciklama" Caption="Açıklama" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="KayitEden" Caption="KayitEden" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="IsEmriNo" Caption="IsEmriNo" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="IsEmriKodu" Caption="IsEmriKodu" Width="100" MinWidth="80" />
+                                        </Columns>
+                                    </DxGrid>
+
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+
+                    </Items>
+                </DxAccordion>
+            </div>
+        </Item>
+    </MyPageBody>
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi" />
+
+}
+@code {
+    [Parameter]
+    public IstasyonTakipHareket TakipHareket { get; set; }
+    List<IstasyonTakipHareketDetay> Models;
+    List<string> fisTuruList;
+    string sorguAra = "";
+    DateTime? sorguTrh1;
+    DateTime? sorguTrh2;
+    string userCode = "";
+    string istKodu = "";
+    string fisTuru = "";
+
+    bool kaydetButonuGoster = false;
+    string windowWidth = "90%";
+    string pageHeader = "İstasyon Hareket detay List ";
+    string pageHeight = "350";
+
+    const string GridKayitAdi = "Grid-IstasyonHareketDetayListIstasyon-Data";
+    protected override async Task OnInitializedAsync() {
+        fisTuruList = new List<string>();
+        fisTuruList.Add("");
+        fisTuruList.Add(IstasyonTakipHareketDetayTuru.MamulGiris.ToString());
+        fisTuruList.Add(IstasyonTakipHareketDetayTuru.FireMamulGiris.ToString());
+        fisTuruList.Add(IstasyonTakipHareketDetayTuru.UretimBitis.ToString());
+        fisTuruList.Add(IstasyonTakipHareketDetayTuru.UretimIptal.ToString());
+        if (IsMobile) {
+            windowWidth = "95%";
+        }
+        else {
+            windowWidth = "700";
+        }
+        sorguTrh1 = DateTime.Now;
+        sorguTrh2 = DateTime.Now;
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        pageHeader = $"İstasyon Hareket detaylar ( {istKodu} ) ";
+        IsLoaded = false;
+    }
+
+    async void GetDataList() {
+        string sql = " where 1 = 1 and IstHD.Turu IN('FireMamulGiris','MamulGiris','UretimBitis','UretimIptal') ";
+
+        sql = sql + $" and IstHr.IstasyonKodu ='{istKodu}'";
+
+        if (!string.IsNullOrEmpty(sorguAra)) {
+            string t = sorguAra;
+            sql = sql + $" and (IstHD.StokKodu Like('%{sorguAra}%') or IstHD.StokAdi Like('%{sorguAra}%')  )";
+        }
+        if (sorguTrh1 != null) {
+            string t = sorguTrh1?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(IstHD.Tarih as Date) >='{t}'";
+        }
+        if (sorguTrh2 != null) {
+            string t = sorguTrh2?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(IstHD.Tarih as Date) <='{t}'";
+        }
+
+        if (!string.IsNullOrEmpty(fisTuru)) {
+            string t = fisTuru;
+            sql = sql + $" and IstHD.Turu = '{t}'";
+        }
+
+        string orderby = " ORDER BY IstHD.Tarih Desc ";
+        var rs = await mng.GetStokHareketDetayList(sql + orderby);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        Models = rs.Data;
+
+        StateHasChanged();
+    }
+
+    void CmbKod_SelectedChanged(string md) {
+        fisTuru = md;
+    }
+
+}

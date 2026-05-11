@@ -1,0 +1,186 @@
+﻿@using My.Entities.Stoklar;
+@inherits BasePage
+@inject IStokService service
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+
+
+@if (!ShowPopup) {
+
+} else if (IsLoaded) {
+    <MyCircleLoading />
+} else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="_ShowPopup"
+    PageHeader="@PageHeader"
+    OkButtonText="Seç"
+    WindowButtonClick="@WindowButtonClick"
+    Width="@windowWidth" Height="auto">
+        <PageContent>
+            <MyGridLayout RowCount="3" ColumnCount="6" ColumnWidths="@ColumnWidths()" RowHeights="@RowHeights( " 30", "*" , "20" )">
+                <GridLayoutItems>
+                    <DxGridLayoutItem Row="0" Column="0" ColumnSpan="3">
+                        <Template>
+                            <DxTextBox @onkeydown="TxtAra_KeyDown" BindValueMode="BindValueMode.OnDelayedInput" InputDelay="10" CssClass="cw-320" @bind-Text="Sorgu" ClearButtonDisplayMode="DataEditorClearButtonDisplayMode.Auto"></DxTextBox>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="0" Column="3" ColumnSpan="1">
+                        <Template>
+                            <DxButton SizeMode="SizeMode.Medium" RenderStyle="ButtonRenderStyle.Success" Click="@BtnAra_Click"><span class="oi oi-magnifying-glass"></span> Ara</DxButton>
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="1" Column="0" ColumnSpan="6">
+                        <Template>
+                            <div style="margin-top:5px ;overflow:scroll; height:65vh;">
+                                <DxGrid @ref="myGrid" Data="@data"
+                                CssClass="w-100"
+                                PagerVisible="false"
+                                @bind-PageSize="@PageSize"
+                                @bind-PageIndex="@ActivePageIndex"
+                                LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                FocusedRowEnabled="true"
+                                FocusedRowChanged="Grid_FocusedRowChanged"
+                                RowClick="Grid_RowClick"
+                                RowDoubleClick="Grid_RowDoubleClick"
+                                CustomizeElement="Grid_CustomizeElement"
+                                ColumnResizeMode="GridColumnResizeMode.NextColumn"
+                                AutoCollapseDetailRow="true"
+                                DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                @oncontextmenu:preventDefault>
+                                    <Columns>
+                                        <DxGridDataColumn FieldName="IsEmriNo" Caption="IsEmriNo" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="Tarih" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" SortIndex="0" SortOrder="GridColumnSortOrder.Descending" />
+                                        <DxGridDataColumn FieldName="ReceteAdi" Width="100" MinWidth="80" /> 
+                                        <DxGridDataColumn FieldName="StokKodu" MinWidth="60" />
+                                        <DxGridDataColumn FieldName="StokAdi" MinWidth="120" SortIndex="1" />
+                                        <DxGridDataColumn FieldName="StokAdi" MinWidth="120"  />
+                                        <DxGridDataColumn FieldName="PlanlananMiktar" Caption="PlanlananMiktar" Width="100" MinWidth="80" DisplayFormat="N2" />
+                                        <DxGridDataColumn FieldName="UretimMiktari" Caption="UretimMiktari" Width="100" MinWidth="80" DisplayFormat="N2" />
+                                        <DxGridDataColumn FieldName="FireMiktari" Caption="FireMiktari" Width="100" MinWidth="80" DisplayFormat="N2" />
+                                        <DxGridDataColumn FieldName="Aciklama" Caption="Açıklama" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="KayitEden" Caption="KayitEden" Width="100" MinWidth="80" /> 
+                                        <DxGridDataColumn FieldName="SiparisKodu" Caption="IsEmriKodu" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="Parti" Width="100" MinWidth="80" />
+                                        <DxGridDataColumn FieldName="Lot" Width="100" MinWidth="80" />
+
+                                    </Columns>
+
+                                    <TotalSummary>
+                                        <DxGridSummaryItem SummaryType="GridSummaryItemType.Count" FieldName="CariUnvan" />
+                                    </TotalSummary>
+                                </DxGrid>
+                            </div>
+
+                        </Template>
+                    </DxGridLayoutItem>
+                    <DxGridLayoutItem Row="2" Column="0" ColumnSpan="6">
+                        <Template>
+                            <DxPager NavigationMode="PagerNavigationMode.InputBox" SwitchToInputBoxButtonCount="5" PageCount="@PageCount" @bind-ActivePageIndex="@ActivePageIndex" />
+                            @*  @mesaj*@
+                        </Template>
+                    </DxGridLayoutItem>
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+    </MyWindow>
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi" />
+}
+
+@code {
+
+    const string GridKayitAdi = "Grid-IstasyonTakipHareketSelect-Data";
+    string detailCssClass = "";
+    string PageHeader = "Istasyon Hareket Seç";
+
+
+    [Parameter] public EventCallback<IstasyonTakipHareket> SelectDataSuccess { get; set; }
+    private List<IstasyonTakipHareket> data { get; set; }
+
+    private IstasyonTakipHareket? aktifModel;
+    private IstasyonTakipHareket? selectedModel;
+
+
+    bool yetkili = false;
+    string istKodu = "";
+    bool ShowPopupDetay = false;
+    string windowWidth = "650";
+    protected override async Task OnInitializedAsync() {
+
+        if (IsMobile) {
+            windowWidth = "99%";
+        } else {
+            windowWidth = "650";
+        } 
+        istKodu = PersonelManager.Istasyon.ToString();
+        IsLoaded = false;
+    }
+
+
+    private void PageCountAyarla() {
+        if (data == null || data.Count == 0) {
+            PageCount = 0;
+            ActivePageIndex = 0;
+            return;
+        }
+        double _adet = Convert.ToDouble(data.Count);
+        double _size = Convert.ToDouble(PageSize);
+
+
+        double count = Math.Ceiling(_adet / _size);
+        PageCount = (int)count;
+        ActivePageIndex = 0;
+
+    }
+
+    private async void SelectData() {
+        if (aktifModel == null)
+            return;
+        selectedModel = aktifModel.Clone();
+        data = new List<IstasyonTakipHareket>();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+
+    private async void CancelData() {
+
+        data = new List<IstasyonTakipHareket>();
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+        this.StateHasChanged();
+    }
+    private async void SelectDataBtn(IstasyonTakipHareket stk) {
+        if (stk == null)
+            return;
+        selectedModel = stk.Clone();
+        data = new List<IstasyonTakipHareket>();
+        await SelectDataSuccess.InvokeAsync(selectedModel);
+        PageHeader = "Stok Seç";
+        Sorgu = "";
+        ShowPopup = false;
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        aktifModel = e.DataItem as IstasyonTakipHareket;
+    }
+    private void Stack_Click(IstasyonTakipHareket e) {
+        aktifModel = e;
+    }
+     
+  
+    public void ShowDetails(GridDataColumnCellDisplayTemplateContext context) {
+        var CurrentEmployee = context;
+    }
+    
+}
+<style>
+
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+</style>

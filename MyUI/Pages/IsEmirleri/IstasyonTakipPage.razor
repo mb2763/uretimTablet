@@ -1,0 +1,232 @@
+﻿@page "/istasyontakip"
+@inherits BasePage
+@inject IstasyonTakipManager mng
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+
+@if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPageBody>
+        <Item>
+
+            <MyPageHeader Caption="@pageHeader" ShowBackIcon="true" MinHeight="60px" FontSize="1.5rem" />
+
+            <div class="cw-480">
+                <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                    <Items>
+                        <DxAccordionItem Text=@($"İstasyon List") Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%;  max-height:650px; min-height:300px;">
+                                    <DxFormLayout>
+                                        @foreach (var itm in istList) {
+                                            <DxFormLayoutItem ColSpanSm="6">
+                                                <IstasyonTakipCompenent IstasyonKodu="@itm" Models="mdlList" BekleyenModels="mdlListBekleyen" Manager="mng"
+                                                                        MesajHataEvent="MesajHataCompenent" StokGosterEvent="GetStokHareketList"></IstasyonTakipCompenent>
+                                            </DxFormLayoutItem>
+                                        }
+                                    </DxFormLayout>
+
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+                        <DxAccordionItem Text=@(@stokHeader) Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:650px; min-height:300px;">
+                                    <DxGrid @ref="myGrid" Data="@mdlStokList"
+                                            CssClass="mygridcss"
+                                            PageSize="10"
+                                            PageSizeSelectorItems="@(new int[] { 10, 20, 50   })"
+                                            PagerPosition="GridPagerPosition.Bottom"
+                                            PageSizeSelectorVisible="true"
+                                            PageSizeSelectorAllRowsItemVisible="true"
+                                            PagerNavigationMode="PagerNavigationMode.InputBox"
+                                            LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                            LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                            CustomizeElement="Grid_CustomizeElement"
+                                            FocusedRowChanged="Grid_FocusedRowChanged"
+                                            FocusedRowEnabled="true"
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            AutoCollapseDetailRow="true"
+                                            DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                    @oncontextmenu:preventDefault>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="StokKodu" Caption="Stok Kodu" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="StokAdi" MinWidth="120" />
+                                            <DxGridDataColumn FieldName="KullanilanMiktar" Caption="K.Miktar" MinWidth="80" DisplayFormat="N2" />
+                                            <DxGridDataColumn FieldName="Parti" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="Lot" Caption="Lotu" MinWidth="50" />
+                                            <DxGridDataColumn FieldName="Beden" />
+                                            <DxGridDataColumn FieldName="Aciklama" />
+
+                                        </Columns>
+                                    </DxGrid>
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+
+                    </Items>
+                </DxAccordion>
+            </div>
+        </Item>
+    </MyPageBody>
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi1" />
+
+}
+@code {
+
+    [Parameter]
+    [SupplyParameterFromQuery(Name = "Refresh")]
+    public bool Refresh { get; set; }
+    List<string> istList;
+    List<IstasyonTakipHareket> mdlList;
+    List<IstasyonTakipBekleyenModel> mdlListBekleyen;
+    IstasyonTakipHareket aktifMdl;
+    List<IstasyonTakipStokHareket> mdlStokList;
+
+    const string GridKayitAdi1 = "Grid-IstasyonTakipIslemListPage-Data";
+    string userCode = "";
+    string istKodu = "";
+    bool admin = false;
+    string pageHeader = "İşlem List";
+    string stokHeader = "Stoklar";
+
+    private async Task GetStokHareketList(IstasyonTakipHareket mdl) {
+        if (mdl == null || mdl.Id == null || mdl.Id == Guid.Empty) return;
+        var rs = await mng.GetStokHareketByUrIId(mdl.UrIId,false);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        mdlStokList = rs.Data;
+        stokHeader = mdl.IstasyonKodu + "- Stoklar";
+        Task.Delay(50).Wait();
+        this.StateHasChanged();
+    }
+    protected override async void OnInitialized() {
+        GetPageYetkiKontrol();
+        userCode = PersonelManager.Personel.Kodu;
+        istKodu = PersonelManager.Istasyon.ToString();
+        admin = PersonelManager.Personel.Admin;
+        pageHeader = "İşlem List   ";
+        await GetDataList();
+        IsLoaded = false;
+    }
+    protected override async Task OnParametersSetAsync() {
+        if (Refresh == true) {
+            await GetDataList();
+        }
+    }
+    private async Task GetDataList() {
+        istList = new List<string>();
+        GetDataListPro();
+        GetDataListProBekleyen();
+        Task.Delay(100).Wait();
+        this.StateHasChanged();
+    }
+    private async Task GetDataList(string sorgu2 = "") {
+        GetDataListPro(sorgu2);
+        Task.Delay(100).Wait();
+        this.StateHasChanged();
+    }
+    private async void GetDataListPro(string sorgu2 = "") {
+        var rs = await mng.GetIstasyonHareketList(" where HR.Durumu <> 'Bitti'   ");
+        if (!rs.Success) {
+            MesajHataToast(rs.Message);
+            return;
+        }
+        mdlList = rs.Data;
+        foreach (var itm in mdlList) {
+            var ist = istList.Find(c => c == itm.IstasyonKodu);
+            if (string.IsNullOrEmpty(ist)) {
+                istList.Add(itm.IstasyonKodu);
+            }
+        }
+    }
+    private void GetDataListProBekleyen() {
+        var rs = mng.GetBekleyenler();
+        if (!rs.Success) {
+            MesajHataToast(rs.Message);
+            return;
+        }
+        mdlListBekleyen = rs.Data;
+        foreach (var itm in mdlListBekleyen) {
+            var ist = istList.Find(c => c == itm.IstasyonKodu);
+            if (string.IsNullOrEmpty(ist)) {
+                istList.Add(itm.IstasyonKodu);
+            }
+        }
+    }
+    public void MesajHataCompenent(string mesaj) {
+        MesajHata(mesaj);
+    }
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        aktifMdl = e.DataItem as IstasyonTakipHareket;
+    }
+
+    #region yetkiler
+    bool GetPageYetkiKontrol() {
+        if (GetYetkiKontrolIzin(true, PersonelManager.Personel.IstasyonPersoneli)
+        ) {
+            return true;
+        }
+        GoBack();
+        return false;
+    }
+    private async void GoBack() {
+        await JSRuntime.InvokeVoidAsync("history.back");
+    }
+
+    bool GetYetkiKontrolIzin(bool siteYetki, bool userYetki) {
+        if (!siteYetki) {
+            return false;
+        }
+        // adminse direk yetki ver
+        if (PersonelManager.Admin) {
+            return true;
+        }
+        if (!userYetki) {
+            return false;
+        }
+        return true;
+    }
+    #endregion
+}
+
+<style>
+    .dxbl-grid {
+        min-height: 300px;
+        --dxbl-grid-detail-cell-padding-y: 0.15rem;
+        --dxbl-grid-detail-cell-padding-x: 0.15rem;
+    }
+
+    .dxbl-row {
+        margin-right: calc(0.1 * var(--dxbl-row-item-spacing-x));
+        margin-left: calc( 0.1 * var(--dxbl-row-item-spacing-x));
+    }
+
+    .mygrdbtn {
+        min-height: 70px;
+    }
+
+    .mybtn {
+        min-width: 150px;
+        min-height: 76px;
+        padding-bottom: 5px;
+        padding-top: 5px;
+        padding-left: 10px;
+        font-weight: 500;
+        font-size: 1.5rem;
+        margin-bottom: 3px;
+        text-align: center;
+    }
+
+    .mytxtsize {
+        font-weight: 500;
+        font-size: 1.5rem;
+        text-align: center;
+    }
+</style>
+

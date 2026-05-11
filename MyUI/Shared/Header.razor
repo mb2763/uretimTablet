@@ -1,0 +1,41 @@
+﻿@using Blazored.Toast.Services;
+@inject SiteAyarManager AyarManager
+@inject PersonelYetkiManager PersonelManager
+@inject IToastService ToastServices
+
+<nav class="navbar header-navbar p-0 navbar-expand-sm bg-body-tertiary">
+    <button class="navbar-toggler bg-primary d-block" @onclick="OnToggleClick">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="ms-3 fw-bold title pe-4">@AyarManager.SiteAyari.SiteAdi</div>
+    <div class="collapse navbar-collapse">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0" />
+        <LoginDisplay />   &nbsp;  &nbsp;
+    </div>
+</nav>
+
+
+@code {
+    [Parameter] public bool ToggleOn { get; set; }
+    [Parameter] public EventCallback<bool> ToggleOnChanged { get; set; }
+    async Task OnToggleClick() => await Toggle();
+    async Task Toggle(bool? value = null) {
+        var newValue = value ?? !ToggleOn;
+        if (ToggleOn != newValue) {
+            ToggleOn = newValue;
+            await ToggleOnChanged.InvokeAsync(ToggleOn);
+            }
+        }
+
+    public bool yetkili = false;
+    public bool admin = false;
+    PersonelAyarModel _personel = null;
+    protected override Task OnInitializedAsync() {
+        _personel = PersonelManager.Personel;
+        admin = PersonelManager.Admin;
+        yetkili = PersonelManager.Yonetici;
+        return base.OnInitializedAsync();
+        }
+
+
+}

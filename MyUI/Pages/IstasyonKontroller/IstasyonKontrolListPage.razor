@@ -1,0 +1,158 @@
+﻿@page "/istasyonkontrol"
+@page "/istasyonkontrollistpage"
+@using My.Business.Istasyonlar;
+
+@inherits BasePage
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+@if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyPageBody>
+        <Item> 
+            <MyPageHeader Caption="Istasyon Kontrol Listesi"></MyPageHeader> 
+            <div class="cw-480">
+
+                <div class="input-group col" style="max-width:800px;padding:3px;">
+                    <div class="col-md-6">
+                        <MyDateEdit Caption="Başlangıç" @bind-Value="@sorguTrh1" />
+                    </div>
+                    <div class="col-md-6">
+                        <MyDateEdit Caption="Bitiş" @bind-Value="@sorguTrh2" />
+                    </div>
+                </div>
+                <div class="input-group col" style="max-width:800px;padding:3px;"> 
+                    <div class="col-md-6">
+                        <MyTextBox Caption="Ara" @bind-Value="@sorguAra" />
+                    </div>
+                    <div class="col-md-6">
+                        <button class="btn btn-success" style="margin-left:110px; min-width:200px;" onclick="@GetDataList">
+                            Ara
+                        </button>
+                    </div>
+                </div> 
+                <DxAccordion ExpandMode="AccordionExpandMode.MultipleOrNone" ExpandCollapseAction="AccordionExpandCollapseAction.HeaderClick" AnimationType="LayoutAnimationType.Slide">
+                    <Items>
+                        <DxAccordionItem Text=@($"İstasyon Kontrol") Context="AcordContext1" Expanded="true">
+                            <ContentTemplate>
+                                <div style="margin-top:5px ;overflow-y:scroll;height:100%; max-height:650px; min-height:300px;">
+                                    <DxGrid @ref="myGrid" Data="@modelList"
+                                            CssClass="w-100"
+                                            PageSize="10"
+                                            PageSizeSelectorItems="@(new int[] { 5, 10, 20, 50, 100  })"
+                                            PagerPosition="GridPagerPosition.Bottom"
+                                            PageSizeSelectorVisible="true"
+                                            PageSizeSelectorAllRowsItemVisible="true"
+                                            PagerNavigationMode="PagerNavigationMode.InputBox"
+                                            LayoutAutoLoading="Grid_LayoutAutoLoading"
+                                            LayoutAutoSaving="Grid_LayoutAutoSaving"
+                                            CustomizeElement="Grid_CustomizeElement"
+                                            FocusedRowChanged="Grid_FocusedRowChanged"
+                                            RowClick="Grid_RowClick"
+                                            RowDoubleClick="Grid_RowDoubleClick"
+                                            FocusedRowEnabled="true"
+                                            ColumnResizeMode="GridColumnResizeMode.ColumnsContainer"
+                                            AutoCollapseDetailRow="true"
+                                            DetailRowDisplayMode="GridDetailRowDisplayMode.Auto"
+                                    @oncontextmenu:preventDefault>
+                                        <Columns>
+                                            <DxGridDataColumn FieldName="Id" MinWidth="60" Visible="false" />
+                                            <DxGridDataColumn FieldName="IstasyonKodu" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="Tarih" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" />
+                                            <DxGridDataColumn FieldName="ReceteKodu" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="ReceteAdi" Width="200" MinWidth="150" />
+                                            <DxGridDataColumn FieldName="Miktar" Width="70" MinWidth="60" />
+                                            <DxGridDataColumn FieldName="KayitEden" Caption="KayitEden" Width="100" MinWidth="80" />
+                                            <DxGridDataColumn FieldName="KayitTarihi" Width="100" MinWidth="80" DisplayFormat="dd.MM.yyyy HH:mm" SortIndex="0" />
+                                            <DxGridDataColumn FieldName="Aciklama" Caption="Aciklama" Width="200" MinWidth="200" />
+                                        </Columns>
+
+                                    </DxGrid>
+                                </div>
+                            </ContentTemplate>
+                        </DxAccordionItem>
+
+                    </Items>
+                </DxAccordion>
+            </div>
+        </Item>
+    </MyPageBody>
+
+    <GridContextMenuContainer Grid="myGrid" @ref="ContextMenuContainer" LocalStorageKey="@GridKayitAdi" />
+
+}
+@code {
+
+    [Inject]
+    public IIstasyonKontrolService service { get; set; }
+
+    List<IstasyonKontrol> modelList;
+    IstasyonKontrol aktifModel;
+
+    const string GridKayitAdi = "Grid-IstasyonKontrolList-Data";
+
+    string sorguAra = "";
+    DateTime? sorguTrh1;
+    DateTime? sorguTrh2;
+    string userCode = "";
+
+    protected override async Task OnInitializedAsync() {
+        sorguTrh1 = DateTime.Now;
+        sorguTrh2 = DateTime.Now;
+        userCode = PersonelManager.Personel.Kodu;
+        IsLoaded = false;
+    }
+    private async Task GetDataList() {
+        await GetDataListPro();
+
+        this.StateHasChanged();
+    }
+    private async Task GetDataList2(string sorgu2 = "") {
+        await GetDataListPro(sorgu2);
+        this.StateHasChanged();
+    }
+    private async Task GetDataListPro(string sorgu2 = "") {
+        if (!string.IsNullOrEmpty(sorgu2)) {
+            Sorgu = sorgu2;
+        }
+        else {
+            Sorgu = sorguAra;
+        }
+        string sql = $" where  1 =  1  ";
+        if (sorguAra != null) {
+            string t = sorguAra;
+            sql = sql + $" and (IstasyonKodu Like('%{sorguAra}%') or ReceteKodu Like('%{sorguAra}%') or ReceteAdi Like('%{sorguAra}%')  )";
+        }
+        if (sorguTrh1 != null) {
+            string t = sorguTrh1?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(Tarih as Date) >='{t}'";
+        }
+        if (sorguTrh2 != null) {
+            string t = sorguTrh2?.ToString("yyyy-MM-dd");
+            sql = sql + $" and Cast(Tarih as Date) <='{t}'";
+        }
+
+        string orderby = " ORDER BY Tarih Desc ";
+        var rs = await service.GetIstasyonKontrolList(sql + orderby);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        modelList = rs.Data;
+
+    }
+
+    private void Grid_FocusedRowChanged(GridFocusedRowChangedEventArgs e) {
+        aktifModel = e.DataItem as IstasyonKontrol;
+    }
+
+}
+
+<style>
+
+    .dxbl-grid {
+        --dxbl-grid-detail-cell-padding-y: 0.25rem;
+        --dxbl-grid-detail-cell-padding-x: 0.25rem;
+    }
+</style>

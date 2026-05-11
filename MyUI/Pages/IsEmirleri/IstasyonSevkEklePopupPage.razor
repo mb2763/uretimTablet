@@ -1,0 +1,136 @@
+﻿@inherits BasePage
+@inject IstasyonTakipManager mngTakip
+@inject IstasyonSevkManager mngSevk
+
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+}
+else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="İstasyon Sevk" OkButtonText="Sevk" CancelButtonText="İptal" WindowButtonClick="@WindowButtonClick"
+          Width="@windowWidth" Height="350" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <MyGridLayout ColumnCount="4" RowCount="5" ColumnWidths="@ColumnWidths( "150","5","150")" RowHeights="@RowHeights()">
+                <GridLayoutItems>
+                    <MyGrdTextBox ColumnIndex="1" ColumnSpan="3" RowIndex="0" Caption="Gelen İstasyon" Value="@GelenModel.IstasyonKodu" Enabled="false"></MyGrdTextBox>
+                    <MyGrdTextBox ColumnIndex="1" ColumnSpan="3" RowIndex="1" Caption="Recete Kodu" Value="@GelenModel.ReceteKodu" Enabled="false"></MyGrdTextBox>
+                    <MyGrdTextBoxDouble ColumnIndex="1" ColumnSpan="3" RowIndex="2" Caption="Plan.Miktar" Value="@GelenModel.PlanlananMiktar" Enabled="false"></MyGrdTextBoxDouble>
+
+                    <MyGrdComboBoxString SeparateCaption="" DataSource="@istList"
+                                     Caption="Sevk İstasyon"
+                                     @bind-Value="@_istasyon"
+                                     SelectedItemChanged="@CmbKod_SelectedChanged"
+                                     ColumnIndex="1" ColumnSpan="3" RowIndex="3">
+                    </MyGrdComboBoxString>
+                    <MyGrdTextBox ColumnIndex="1" ColumnSpan="3" RowIndex="4" Caption="Açıklama" @bind-Value="_aciklama"></MyGrdTextBox>
+
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+
+    </MyWindow>
+}
+@code {
+
+
+    bool kaydetButonuGoster = true;
+
+    public string _istasyon { get; set; }
+    public string _aciklama { get; set; }
+
+    List<string> istList;
+
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public Action<string, string> BaslatEvent { get; set; }
+
+    private bool _ShowPopup;
+
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+
+
+    [Parameter]
+    public IstasyonTakipHareket GelenModel { get; set; }
+
+
+
+    string windowWidth = "90%";
+
+    protected override async Task OnInitializedAsync() {
+
+        _istasyon = "";
+        _aciklama = "";
+        KodlistBagla();
+        if (IsMobile) {
+            windowWidth = "95%";
+        }
+        else {
+            windowWidth = "600";
+
+        }
+
+        IsLoaded = false;
+    }
+    protected override void OnParametersSet() {
+        _istasyon = "";
+        _aciklama = "";
+        base.OnParametersSet();
+    }
+    public async void KodlistBagla() {
+        var rs = await mngSevk.GetIstasyonKoduList();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        istList = rs.Data;
+
+    }
+
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await Kaydet();
+        }
+        else {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click() {
+        await Kaydet();
+    }
+
+    private async Task Kaydet() {
+
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin) {
+            return;
+        }
+        BaslatEvent.Invoke(_istasyon, _aciklama);
+        ShowPopup = false;
+
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol() {
+        if (string.IsNullOrEmpty(_istasyon)) {
+            MesajHata("istasyon seçiniz..");
+            return false;
+        }
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md) {
+
+    }
+
+}

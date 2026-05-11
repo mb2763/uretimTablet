@@ -1,0 +1,24 @@
+﻿ 
+@inject PersonelYetkiManager PersonelManager
+<AuthorizeView>
+    <Authorized> 
+        <KullaniciSifreDegisPopupPage @bind-ShowPopup="@ShowKullaniciPage"></KullaniciSifreDegisPopupPage>
+        <a style="text-decoration:none; " href="#"><span><i class="oi oi-person"></i> </span>  &nbsp;  Kullanıcı:@PersonelManager.Personel.AdiSoyadi.ToString() &nbsp;   </a>         
+        <button onclick="@ShowKullanici" class="nav-link btn "><span><i class="oi oi-key"></i></span>&nbsp;  Şifre Değiştir  </button>
+        <form class="d-flex"  method="get" action="/logout"> 
+            <button type="submit" class="nav-link btn "><span><i class="oi oi-account-logout"></i></span>&nbsp;  Çıkış  </button>
+        </form> 
+    </Authorized>
+    <NotAuthorized>
+        <a href="Login"> Giriş  &nbsp;<span><i class="oi oi-account-login"></i> </span></a>
+    </NotAuthorized>
+</AuthorizeView>
+
+@code {
+
+     
+    bool ShowKullaniciPage = false;
+      void ShowKullanici() {
+        ShowKullaniciPage = true;
+        }
+}

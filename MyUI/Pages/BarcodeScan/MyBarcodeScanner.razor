@@ -1,0 +1,110 @@
+﻿@using BlazorBarcodeScanner.ZXing.JS;
+
+<MyWindow IsShowPopup="_ShowPopup"
+          PageHeader="@PageHeader"
+          OkButtonText="Onay"
+          WindowButtonClick="@WindowButtonClick"
+          Width="@windowWidth" Height="auto">
+    <PageContent>
+
+        @if (ShowPopup) {
+            <div>
+                <BlazorBarcodeScanner.ZXing.JS.BarcodeReader @ref="_reader"
+                                                             Title=" "
+                                                             StartCameraAutomatically="true"
+                                                             ShowStart="false"
+                                                             ShowReset="false"
+                                                             ShowToggleTorch="false"
+                                                             ShowVideoDeviceList="true"
+                                                             VideoWidth="b_width"
+                                                             VideoHeight="b_height"
+                                                             OnBarcodeReceived="LocalReceivedBarcodeText" />
+
+            </div>
+
+        }
+        @*<button @onclick="OnGrabFrame">Barkod Yakala</button>
+        <img src="@_img" style="@(string.IsNullOrWhiteSpace(_imgSrc) ? "display:none;" : "")" />*@
+    </PageContent>
+</MyWindow>
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+
+@code {
+    /*
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/zxingjs.index.min.js"></script>
+    <script src="_content/BlazorBarcodeScanner.ZXing.JS/BlazorBarcodeScanner.js"></script>
+       */
+    private BarcodeReader _reader;
+    private string _img = string.Empty;
+    private string _imgSrc = string.Empty;
+    private string LocalBarcodeText;
+
+    public bool IsMobile { get; set; } = false;
+    string PageHeader = "Barkod Oku";
+    [Parameter]
+    public EventCallback<bool> CancelClick { get; set; }
+    [Parameter]
+    public EventCallback<string> SelectDataSuccess { get; set; }
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    int b_width = 350;
+    int b_height = 350;
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    private bool _ShowPopup;
+    string windowWidth = "450";
+    protected override void OnInitialized() {
+        if (IsMobile) {
+            windowWidth = "99%";
+        }
+        else {
+            windowWidth = "450";
+        }
+
+    }
+
+
+    //private async void OnGrabFrame(MouseEventArgs args) {
+    //    _imgSrc = await _reader.Capture();
+    //    this.StateHasChanged();
+    //}
+    private void LocalReceivedBarcodeText(BarcodeReceivedEventArgs args) {
+        try {
+            this.LocalBarcodeText = args.BarcodeText;
+            if (!string.IsNullOrWhiteSpace(LocalBarcodeText)) {
+                SelectData();
+            }
+        }
+        catch (Exception e) {
+
+        }
+        InvokeAsync(this.StateHasChanged);
+    }
+    private async void SelectData() {
+        try {
+            if (!string.IsNullOrEmpty(LocalBarcodeText)) {
+                await SelectDataSuccess.InvokeAsync(LocalBarcodeText);
+                ShowPopup = false;
+            }
+        }
+        catch (Exception e) {
+
+        }
+    }
+
+    private async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            SelectData();
+        }
+        else {
+            await CancelClick.InvokeAsync();
+            ShowPopup = false;
+        }
+    }
+}

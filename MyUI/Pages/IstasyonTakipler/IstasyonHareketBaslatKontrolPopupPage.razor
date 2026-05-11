@@ -1,0 +1,152 @@
+﻿@inherits BasePage 
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+
+
+@if (!ShowPopup) {
+
+}
+else if (IsLoaded) {
+    <MyCircleLoading />
+    }
+else {
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Üretim Başlat" OkButtonText="Başlat" CancelButtonText="Çıkış" WindowButtonClick="@WindowButtonClick"
+          Width="@windowWidth" Height="150" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <MyGridLayout ColumnCount="4" RowCount="2" ColumnWidths="@ColumnWidths( "150","5","150")" RowHeights="@RowHeights()">
+                <GridLayoutItems> 
+                    <MyGrdComboBoxString SeparateCaption="" DataSource="@baslatHataList"
+                                     Caption="Başlatma Sorunu" 
+                                     @bind-Value="@_baslatHata"
+                                     SelectedItemChanged="@CmbKod_SelectedChanged" 
+                                     ColumnIndex="1" ColumnSpan="3" RowIndex="0"> 
+                    </MyGrdComboBoxString>
+                    <MyGrdTextBox ColumnIndex="1" ColumnSpan="3" RowIndex="1" Caption="Açıklama" @bind-Value="_aciklama"></MyGrdTextBox>
+                   
+                </GridLayoutItems>
+            </MyGridLayout>
+        </PageContent>
+
+    </MyWindow>
+    }
+@code {
+
+    IstasyonTakipHareketLog mdl;
+
+    bool kaydetButonuGoster = true;
+    private bool kodyerineaciklamaKullan = false;
+    public string _baslatHata { get; set; }   
+    public string _aciklama { get; set; }   
+
+    List<string> baslatHataList;
+
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipHareketLog> BaslatEvent { get; set; }
+
+    private bool _ShowPopup;
+
+    [Parameter]
+    public bool ShowPopup {
+        get => _ShowPopup;
+        set {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    string windowWidth = "90%";
+
+    protected override async Task OnInitializedAsync() { 
+        if (IsMobile) {
+            windowWidth = "95%";
+        }
+        else {
+            windowWidth = "600";
+
+        } 
+        IsLoaded = false;
+    }
+    bool refreshData = true;
+    protected override async void OnAfterRender(bool firstRender) {
+        if (firstRender) {
+
+            mdl = new IstasyonTakipHareketLog();
+            _baslatHata = "";
+            _aciklama = "";
+        }
+        if (!ShowPopup) {
+            IsLoaded = true;
+            refreshData = true;
+            return;
+        }
+        if (refreshData) {
+            IsLoaded = true;
+            // Bagla();
+            await  IstasyonKodAciklamaKullan();
+            KodlistBagla();
+            refreshData = false;
+            IsLoaded = false;
+            this.StateHasChanged();
+        }
+    }
+    public async void KodlistBagla() {
+        var rs = await mng.GetBaslatmaHataList(kodyerineaciklamaKullan);
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return;
+        }
+        baslatHataList = rs.Data;
+
+    }
+    async Task<bool> IstasyonKodAciklamaKullan() {
+        var rs = await srvGnl.IstasyonKodAciklamaKullan();
+        if (!rs.Success) {
+            MesajHata(rs.Message);
+            return false;
+        }
+        kodyerineaciklamaKullan = rs.Data;
+        return kodyerineaciklamaKullan;
+    }
+    async void WindowButtonClick(bool OkOrCancel) {
+        if (OkOrCancel) {
+            await Kaydet();
+        }
+        else {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click( ) { 
+        await Kaydet();  
+    }
+
+    private async Task Kaydet() { 
+        mdl.Kodu = _baslatHata; 
+        mdl.Aciklama = _aciklama;
+
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin) {
+            return;
+        }
+       await BaslatEvent.InvokeAsync(mdl);
+        ShowPopup = false;
+        
+        this.StateHasChanged();
+        }
+    async Task<bool> KayitKontrol() {
+         
+        //if (string.IsNullOrEmpty(Model.KasaHizmetKodu)) {
+        //    MesajBilgi("Kasa-Banka Seçiniz");
+        //    return false;
+        //    }
+        
+        return true;//hata yoksa devam
+        }
+    void CmbKod_SelectedChanged(string md) {
+        
+        }
+   
+}

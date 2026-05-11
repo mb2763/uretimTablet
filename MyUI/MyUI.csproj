@@ -1,0 +1,91 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+	<SatelliteResourceLanguages>tr</SatelliteResourceLanguages>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="Pages\CariPages\**" />
+    <Compile Remove="Pages\MyCompenents\**" />
+    <Compile Remove="Pages\Silinecek\**" />
+    <Content Remove="Pages\CariPages\**" />
+    <Content Remove="Pages\MyCompenents\**" />
+    <Content Remove="Pages\Silinecek\**" />
+    <EmbeddedResource Remove="Pages\CariPages\**" />
+    <EmbeddedResource Remove="Pages\MyCompenents\**" />
+    <EmbeddedResource Remove="Pages\Silinecek\**" />
+    <None Remove="Pages\CariPages\**" />
+    <None Remove="Pages\MyCompenents\**" />
+    <None Remove="Pages\Silinecek\**" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Pages\KullaniciPages\AdminPage.razor.cs" />
+    <Compile Remove="Pages\KullaniciPages\YoneticiPage.razor.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="Pages\KullaniciPages\AdminPage.razor" />
+    <Content Remove="Pages\KullaniciPages\KullaniciPageOld.razor" />
+    <Content Remove="Pages\KullaniciPages\KullaniciYetkiDegistirPage.razor" />
+    <Content Remove="Pages\KullaniciPages\YoneticiPage.razor" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="BlazorBarcodeScanner.ZXing.JS" Version="1.0.4" />
+    <PackageReference Include="Blazored.LocalStorage" Version="4.5.0" />
+    <PackageReference Include="Blazored.Toast" Version="4.1.0" />
+    <PackageReference Include="DevExpress.Blazor" Version="23.2.3" />
+    <PackageReference Include="Flurl.Http" Version="4.0.2" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.5" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="6.0.9" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.9" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="7.0.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.2" />
+    <PackageReference Include="Newtonsoft.Json.Schema" Version="3.0.14" />
+    <PackageReference Include="QRCoder" Version="1.4.3" />
+    <PackageReference Include="SequentialGuid" Version="4.0.4" />
+    <PackageReference Include="Serilog" Version="2.10.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
+    <PackageReference Include="System.Reactive" Version="5.0.0" />
+    <PackageReference Include="System.Drawing.Common" Version="6.0.0" />
+    <PackageReference Include="DevExtreme.AspNet.Data" Version="3.0.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\My\My.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="Pages\BarcodeScan\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="My.Blazor">
+      <HintPath>..\Dll\My.Blazor.dll</HintPath>
+    </Reference>
+    <Reference Include="My.Core">
+      <HintPath>..\Dll\My.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="My.Sms">
+      <HintPath>..\Dll\My.Sms.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DevExpress.Blazor.Reporting.v23.2.Viewer"><HintPath>..\Dll\DevExpress23.2\DevExpress.Blazor.Reporting.v23.2.Viewer.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Charts.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.Charts.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.CodeParser.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.CodeParser.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Data.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.Data.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.DataAccess.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.DataAccess.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.DataVisualization.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.DataVisualization.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Drawing.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.Drawing.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Office.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.Office.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Pdf.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.Pdf.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Pdf.v23.2.Drawing"><HintPath>..\Dll\DevExpress23.2\DevExpress.Pdf.v23.2.Drawing.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.PivotGrid.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.PivotGrid.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Printing.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.Printing.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.RichEdit.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.RichEdit.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.RichEdit.v23.2.Export"><HintPath>..\Dll\DevExpress23.2\DevExpress.RichEdit.v23.2.Export.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Sparkline.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.Sparkline.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.Xpo.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.Xpo.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraCharts.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.XtraCharts.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraGauges.v23.2.Core"><HintPath>..\Dll\DevExpress23.2\DevExpress.XtraGauges.v23.2.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExpress.XtraReports.v23.2"><HintPath>..\Dll\DevExpress23.2\DevExpress.XtraReports.v23.2.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="DevExtreme.AspNet.Data"><HintPath>..\Dll\DevExpress23.2\DevExtreme.AspNet.Data.dll</HintPath><Private>true</Private></Reference>
+  </ItemGroup>
+</Project>

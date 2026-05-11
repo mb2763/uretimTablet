@@ -1,0 +1,56 @@
+@page "/login"
+@using My.Entities.Istasyonlar;
+@model LoginModel
+
+<div class="container">
+    
+    <div class="row text-center">
+        <div class="col">
+            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                {
+                <div class="alert alert-danger" role="alert">
+                    @Model.ErrorMessage
+                </div>
+                }
+        </div>
+    </div>
+
+   <div></div>
+
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <form method="POST" style="top:21%;-ms-transform: translateY(21%);transform: translateY(21%);">
+                <div class="mb-3">
+                   
+                    <label for="txtistasyon" class="form-label">Istasyon</label>
+                    <br />
+                   @* <input asp-for="LoginVm.Istasyon" type="text" class="form-control" id="txtistasyon" />*@
+                    <select asp-for="LoginVm.Istasyon" asp-items="Model.Istasyonlar" style="margin-top:3px ;width:99%;height:40px; font-size:22px;border:solid;border-color:lightgray">
+                        <option value=""></option>
+                    </select>
+                </div>
+             @*    <div class="mb-3">
+                    <label for="txtQr" class="form-label">QrKodu</label>
+                    <input asp-for="LoginVm.QrCode" type="text" class="form-control" id="txtQr" />
+                </div> *@
+                <div class="mb-3">
+                    <label for="txtEmail" class="form-label">Kullanýcý Adý</label>
+                    <input asp-for="LoginVm.UserName" type="text" class="form-control" id="txtEmail"  />
+                </div>
+
+                <div class="mb-3">
+                    <label for="txtPassword" class="form-label">Þifre</label>
+                    <input asp-for="LoginVm.Password" id="ItmNo" type="password" class="form-control" id="txtPassword" />
+                </div>
+
+                <div class="mb-3" align="center">
+                    <button type="submit" class="btn btn-outline-success btn-group-lg" style="width:25%;margin-top:5%">Giriþ</button>
+                </div>
+
+            </form>
+                     
+        </div>
+
+    </div>
+</div>
+ 

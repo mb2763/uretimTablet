@@ -1,0 +1,175 @@
+﻿@inject IGenelService srvGnl
+
+<DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+<DxLayoutBreakpoint DeviceSize="DeviceSize.Medium" @bind-IsActive="@IsMobileMd" />
+
+@if (acilisbitti) {
+    <KullaniciSifreDegisPopupPage @bind-ShowPopup="@ShowKullaniciPage"></KullaniciSifreDegisPopupPage>
+}
+<div class="sidebar @BarCssClass  @StateCssClass">
+    <DxTreeView AllowSelectNodes="false" CssClass="app-sidebar">
+        <Nodes>
+            <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="./" Text="Ana Sayfa" IconCssClass="oi oi-home" Click="OnToggleClick"></DxTreeViewNode>
+ 
+
+
+            @if (persAyari.Yetkili || persAyari.Admin) {
+
+                <DxTreeViewNode CssClass="@NodeCssClass" Text="Takip">
+                    <Nodes>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyontakip" Text="İstasyon Takip" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonkontrol" Text="İstasyon  Kontrol Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonkontrolekle" Text="İstasyon Kontrol Ekle" IconCssClass="oi oi-circle-check" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonsevk" Text="İstasyon Sevk" IconCssClass="oi oi-circle-check" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonbekleyensevk" Text="İstasyon Bekleyen Sevk" IconCssClass="oi oi-circle-check" Click="OnToggleClick">   </DxTreeViewNode>
+                    </Nodes>
+                </DxTreeViewNode>
+                <DxTreeViewNode CssClass="@NodeCssClass" Text="Operasyon">
+                    <Nodes>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="aktifislemList" Text="Aktif İşlem Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="durdurulanislemList" Text="Durdurulan İşlem Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="bekleyenislemList" Text="Bekleyen İşlem Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="bitenislemList" Text="Biten İşlem Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+
+                    </Nodes>
+                </DxTreeViewNode>
+                @if (MalKabulKullan) {
+                    <DxTreeViewNode CssClass="@NodeCssClass" Text="MalKabul">
+                        <Nodes>
+                            <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="malkabullist" Text="Istasyon Malkabul Listesi" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+
+                        </Nodes>
+                    </DxTreeViewNode>
+                }
+               
+            }
+            <DxTreeViewNode CssClass="@NodeCssClass" Text="Hareketler">
+                <Nodes>
+                    <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="fisler" Text="Fire ve Sarf Fişleri" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                    <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonhareketdetaylar" Text="İstasyon Hareket Detayları" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                    <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="istasyonhareketdetaylar-Istasyon" Text="İstasyon Hareket Detayları(istasyon)" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+
+                </Nodes>
+            </DxTreeViewNode>
+            @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+                <DxTreeViewNode CssClass="@NodeCssClass" Text="Istasyon">
+                    <Nodes>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="aktifislemler" Text="Aktif İşlemler" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="durdurulanislemler" Text="Durdurulan İşlemler" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="bekleyenislemler" Text="Bekleyen İşlemler" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                        <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="bitenislemler" Text="Biten İşlemler" IconCssClass="oi oi-pie-chart" Click="OnToggleClick">   </DxTreeViewNode>
+                    </Nodes>
+                </DxTreeViewNode>
+            }
+            <DxTreeViewNode CssClass="@NodeCssClass" Text="Kullanıcı">
+                <Nodes>
+                    <DxTreeViewNode CssClass="@NodeCssClass" Click="@ShowKullanici" Text="Şifre Değiştir" IconCssClass="oi oi-action-redo">   </DxTreeViewNode>
+                    <DxTreeViewNode CssClass="@NodeCssClass" NavigateUrl="logout" Text="Çıkış" IconCssClass="oi oi-account-logout">   </DxTreeViewNode>
+                </Nodes>
+            </DxTreeViewNode>
+
+        </Nodes>
+    </DxTreeView>
+
+</div>
+
+@code {
+
+
+    bool acilisbitti = false;
+    [Parameter] public string? StateCssClass { get; set; }
+
+    string NodeCssClass = "";
+    string BarCssClass = "";
+    bool ShowKullaniciPage = false;
+    bool MalKabulKullan = false;
+
+    bool IsMobile = false;
+    bool IsMobileMd = false;
+    protected override Task OnInitializedAsync() {
+        BaglaYetkiler();
+        return base.OnInitializedAsync();
+    }
+
+    [Parameter] public bool ToggleOn { get; set; }
+    [Parameter] public EventCallback<bool> ToggleOnChanged { get; set; }
+    async Task OnToggleClick() => await Toggle();
+    async Task Toggle(bool? value = null) {
+        // if (IsMobile) {
+            var newValue = value ?? !ToggleOn;
+            if (ToggleOn != newValue) {
+                ToggleOn = newValue;
+                await ToggleOnChanged.InvokeAsync(ToggleOn);
+            }
+        // }
+    }
+
+
+    void ShowKullanici() {
+        ShowKullaniciPage = true;
+    }
+
+
+    protected override Task OnAfterRenderAsync(bool firstRender) {
+        acilisbitti = true;
+        return base.OnAfterRenderAsync(firstRender);
+    }
+
+
+    #region yetkiler
+    [Inject] public virtual SiteAyarManager AyarManager { get; set; }
+    [Inject] public virtual PersonelYetkiManager PersonelManager { get; set; }
+    PersonelAyarModel persAyari;
+    SiteAyarManager siteAyari;
+
+    void BaglaYetkiler() {
+
+        persAyari = PersonelManager.Personel;
+        siteAyari = AyarManager;
+    }
+
+    bool GetAyarlarKontrol() {
+        if (persAyari.Admin || persAyari.Yetkili) {
+            return true;
+        }
+        return false;
+    }
+
+    bool GetPageYetkiKontrolIzin(bool siteYetki, bool userYetki) {
+        if (!siteYetki) {
+            return false;
+        }
+        // adminse direk yetki ver
+        if (persAyari.Admin) {
+            return true;
+        }
+        if (!userYetki) {
+            return false;
+        }
+        return true;
+    }
+  
+    #endregion
+    async void MalKabulKullanBagla() {
+        var rs = await srvGnl.MalKabulKullan();
+        if (!rs.Success) {
+            // MesajHata(rs.Message);
+            return;
+        }
+        MalKabulKullan = rs.Data;
+    }
+}
+
+<style>
+    .mysidebar {
+        background-color: #495057 !important;
+    }
+
+    .mynav {
+        color: #ececec;
+    }
+
+        .mynav :focus {
+            background-color: #5f368d !important;
+        }
+</style>

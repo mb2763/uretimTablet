@@ -1,0 +1,257 @@
+﻿@inherits BasePage
+@inject IstasyonTakipManager mng
+@inject IGenelService srvGnl
+
+@if (!ShowPopup)
+{
+
+}
+else if (IsLoaded)
+{
+    <MyCircleLoading />
+}
+else
+{
+    <DxLayoutBreakpoint DeviceSize="DeviceSize.XSmall" @bind-IsActive="@IsMobile" />
+    <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
+    <MyWindow IsShowPopup="@_ShowPopup" PageHeader="Mamul Giriş" OkButtonText="Onay" CancelButtonText="Çıkış"
+              WindowButtonClick="@WindowButtonClick" Width="@windowWidth" Height="390" ShowCancelButton="@true" ShowOkButton="@kaydetButonuGoster">
+        <PageContent>
+            <div>
+                <DxFormLayout>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Kodu" Text="@TakipStokHareket.StokKodu"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBilgi Caption="Stok Adi" Text="@TakipStokHareket.StokAdi"></MyTextBilgi>
+                    </DxFormLayoutItem>
+                    @if (_FisTuru == IstasyonTakipHareketDetayTuru.FireStokGiris)
+                    {
+                        <DxFormLayoutItem ColSpanMd="6">
+                            <MyTextBoxDouble Caption="Fire Miktar" @bind-Value="mdl.FireMiktar" Maske="N3"></MyTextBoxDouble>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="6">
+                            <MyTextBox Caption="Birim" @bind-Value="TakipStokHareket.Birim" ReadOnly=true></MyTextBox>
+                        </DxFormLayoutItem>
+                        <DxFormLayoutItem ColSpanMd="12">
+                            <MyComboBoxString SeparateCaption="" DataSource="@fireSebepList"
+                                              Caption="Fire Sebebi"
+                                              @bind-Value="@_fireSebep"
+                                              SelectedItemChanged="@CmbKod_SelectedChanged">
+                            </MyComboBoxString>
+
+                        </DxFormLayoutItem>
+                        @if (PartiLotGoster)
+                        {
+                            <DxFormLayoutItem ColSpanMd="6">
+                                <MyTextBox Caption="Parti" @bind-Value="@_parti" ReadOnly=false></MyTextBox>
+                            </DxFormLayoutItem>
+                            <DxFormLayoutItem ColSpanMd="6">
+                                <MyTextBox Caption="Lot" @bind-Value="@_lot" ReadOnly=false></MyTextBox>
+                            </DxFormLayoutItem>
+                        }
+                    }
+                    <DxFormLayoutItem ColSpanMd="12">
+                        <MyTextBox Caption="Açıklama" @bind-Value="_aciklama"></MyTextBox>
+                    </DxFormLayoutItem>
+
+                </DxFormLayout>
+
+            </div>
+
+        </PageContent>
+
+    </MyWindow>
+}
+@code {
+
+    [Parameter]
+    public EventCallback<bool> ShowPopupChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipStokHareket> TakipStokHareketChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipHareketDetayTuru> FisTuruChanged { get; set; }
+    [Parameter]
+    public EventCallback<IstasyonTakipHareketDetay> BaslatEvent { get; set; }
+
+    public IstasyonTakipHareketDetayTuru _FisTuru { get; set; }
+    [Parameter]
+    public IstasyonTakipHareketDetayTuru FisTuru
+    {
+        get => _FisTuru;
+        set
+        {
+            if (_FisTuru == value) return;
+            _FisTuru = value;
+            FisTuruChanged.InvokeAsync(value);
+        }
+    }
+    [Parameter]
+    public IstasyonTakipHareket TakipHareket { get; set; }
+    [Parameter]
+    public bool PartiLotGoster { get; set; }
+    [Parameter]
+    public string Parti { get; set; }
+    [Parameter]
+    public string Lot { get; set; }
+
+    public string _parti { get; set; }
+    public string _lot { get; set; }
+
+    IstasyonTakipStokHareket _TakipStokHareket;
+
+    [Parameter]
+    public IstasyonTakipStokHareket TakipStokHareket
+    {
+        get => _TakipStokHareket;
+        set
+        {
+            if (_TakipStokHareket == value) return;
+            _TakipStokHareket = value;
+            TakipStokHareketChanged.InvokeAsync(value);
+        }
+    }
+    private bool _ShowPopup;
+    [Parameter]
+    public bool ShowPopup
+    {
+        get => _ShowPopup;
+        set
+        {
+            if (_ShowPopup == value) return;
+            _ShowPopup = value;
+            ShowPopupChanged.InvokeAsync(value);
+        }
+    }
+    IstasyonTakipHareketDetay mdl;
+    bool kaydetButonuGoster = true;
+    public string _fireSebep { get; set; }
+    public string _aciklama { get; set; }
+    List<string> fireSebepList;
+    string windowWidth = "90%";
+    string pageHeader = "Üretim Giriş";
+    string pageHeight = "350";
+    protected override async Task OnInitializedAsync()
+    {
+        if (IsMobile)
+        {
+            windowWidth = "95%";
+        }
+        else
+        {
+            windowWidth = "600";
+        }
+    }
+    bool refreshData = true;
+    protected override async void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+           
+            mdl = new IstasyonTakipHareketDetay();
+            mdl.SetHareket(TakipHareket, TakipStokHareket, _FisTuru);
+            mdl.Turu = _FisTuru.ToString();
+            _fireSebep = "";
+            _aciklama = "";
+            _parti = Parti;
+            _lot = Lot;
+        }
+        if (!ShowPopup)
+        {
+            IsLoaded = true;
+            refreshData = true;
+            return;
+        }
+        if (refreshData)
+        {
+            IsLoaded = true;
+            await IstasyonKodAciklamaKullan();
+            KodlistBagla();
+            refreshData = false;
+            IsLoaded = false;
+            _parti = Parti;
+            _lot = Lot;
+            this.StateHasChanged();
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!ShowPopup) return;
+        mdl.Turu = _FisTuru.ToString();
+        base.OnParametersSet();
+    }
+
+
+    public async void KodlistBagla()
+    {
+        var rs = await mng.GetFireSebepList(kodyerineaciklamaKullan);
+        if (!rs.Success)
+        {
+            MesajHata(rs.Message);
+            return;
+        }
+        fireSebepList = rs.Data;
+    }
+    private bool kodyerineaciklamaKullan = false;
+    async Task<bool> IstasyonKodAciklamaKullan()
+    {
+        var rs = await srvGnl.IstasyonKodAciklamaKullan();
+        if (!rs.Success)
+        {
+            MesajHata(rs.Message);
+            return false;
+        }
+        kodyerineaciklamaKullan = rs.Data;
+        return kodyerineaciklamaKullan;
+    }
+    async void WindowButtonClick(bool OkOrCancel)
+    {
+        if (OkOrCancel)
+        {
+            await Kaydet();
+        }
+        else
+        {
+            ShowPopup = false;
+        }
+    }
+    async void BtnKaydet_Click()
+    {
+        await Kaydet();
+    }
+
+    private async Task Kaydet()
+    {
+        mdl.StokKodu = TakipStokHareket.StokKodu;
+        mdl.StokAdi = TakipStokHareket.StokAdi;
+        mdl.Kodu = _fireSebep;
+        mdl.Aciklama = _aciklama;
+        mdl.Parti = _parti;
+        mdl.Lot = _lot;
+        var kayitEdilsin = await KayitKontrol();
+        if (!kayitEdilsin)
+        {
+            return;
+        }
+        await BaslatEvent.InvokeAsync(mdl);
+        ShowPopup = false;
+
+        this.StateHasChanged();
+    }
+    async Task<bool> KayitKontrol()
+    {
+
+        //if (string.IsNullOrEmpty(Model.KasaHizmetKodu)) {
+        //    MesajBilgi("Kasa-Banka Seçiniz");
+        //    return false;
+        //    }
+
+        return true;//hata yoksa devam
+    }
+    void CmbKod_SelectedChanged(string md)
+    {
+
+    }
+
+}
