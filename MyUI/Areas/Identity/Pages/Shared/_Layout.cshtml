@@ -1,23 +1,223 @@
-@using My.Business.Managers; 
+@using My.Business.Managers;
 @inject SiteAyarManager AyarManager
 <!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-     <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link rel="stylesheet" href="/css/bootstrap/bootstrap.min.css" />
+    <link rel="icon" type="image/x-icon" href="/images/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <title>@AyarManager.SiteAyari.SiteAdi — Giriş</title>
+    <style>
 
-    <link rel="icon" type="image/x-icon" href="/images/favicon.png">
+        *, *::before, *::after { box-sizing: border-box; }
 
-    <title>@AyarManager.SiteAyari.SiteAdi</title>
+        html, body {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #0D1F3C;
+        }
 
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(27,79,138,0.55) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(245,124,0,0.12) 0%, transparent 55%),
+                linear-gradient(160deg, #0D1F3C 0%, #132340 50%, #0A1628 100%);
+        }
+
+        /* Decorative grid pattern */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 440px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Top logo / brand */
+        .login-brand {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .login-brand-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, #1B4F8A, #2B6CB8);
+            border-radius: 16px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(27,79,138,0.5);
+        }
+
+        .login-brand-icon svg {
+            width: 34px; height: 34px; fill: white;
+        }
+
+        .login-brand h1 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #FFFFFF;
+            margin: 0 0 4px;
+            letter-spacing: -0.01em;
+        }
+
+        .login-brand p {
+            font-size: 0.82rem;
+            color: rgba(255,255,255,0.45);
+            margin: 0;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* Login card */
+        .login-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.10);
+            border-radius: 16px;
+            padding: 32px 28px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.07) inset;
+        }
+
+        .login-card h2 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            margin: 0 0 24px;
+            text-align: center;
+        }
+
+        /* Error alert */
+        .login-error {
+            background: rgba(198,40,40,0.15);
+            border: 1px solid rgba(198,40,40,0.4);
+            border-radius: 8px;
+            color: #FF8A80;
+            padding: 10px 14px;
+            font-size: 0.88rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Form groups */
+        .form-group-login {
+            margin-bottom: 18px;
+        }
+
+        .form-group-login label {
+            display: block;
+            font-size: 0.77rem;
+            font-weight: 600;
+            color: rgba(255,255,255,0.55);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 7px;
+        }
+
+        .form-group-login select,
+        .form-group-login input {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.07);
+            border: 1.5px solid rgba(255,255,255,0.12);
+            border-radius: 10px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            appearance: auto;
+            outline: none;
+        }
+
+        .form-group-login select option {
+            background: #1A2744;
+            color: #FFFFFF;
+        }
+
+        .form-group-login select:focus,
+        .form-group-login input:focus {
+            border-color: #F57C00;
+            background: rgba(255,255,255,0.10);
+            box-shadow: 0 0 0 3px rgba(245,124,0,0.18);
+        }
+
+        .form-group-login input::placeholder {
+            color: rgba(255,255,255,0.25);
+        }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            margin-top: 8px;
+            background: linear-gradient(135deg, #F57C00, #E65100);
+            border: none;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            letter-spacing: 0.03em;
+            box-shadow: 0 4px 16px rgba(245,124,0,0.35);
+            transition: box-shadow 0.2s, transform 0.1s, background 0.2s;
+        }
+        .btn-login:hover {
+            background: linear-gradient(135deg, #FB8C00, #F57C00);
+            box-shadow: 0 6px 22px rgba(245,124,0,0.45);
+        }
+        .btn-login:active {
+            transform: scale(0.98);
+        }
+
+        /* Footer */
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.75rem;
+            color: rgba(255,255,255,0.2);
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-dark " style="background-color:#1A374D; height:4em;">
-        <div style="width:100%; text-align:center">
-            <span class="navbar-brand mb-0 h1">@AyarManager.SiteAyari.SiteAdi</span>
+    <div class="login-wrapper">
+        <div class="login-brand">
+            <div class="login-brand-icon">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <h1>@AyarManager.SiteAyari.SiteAdi</h1>
+            <p>Üretim Takip Sistemi</p>
         </div>
-    </nav>
-    @RenderBody()
+
+        @RenderBody()
+
+        <p class="login-footer">Feza Mühendislik &copy; @DateTime.Now.Year</p>
+    </div>
 </body>
 </html>

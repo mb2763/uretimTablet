@@ -1,25 +1,21 @@
-﻿@inherits LayoutComponentBase
-@inject NavigationManager navigationManager 
+@inherits LayoutComponentBase
+@inject NavigationManager navigationManager
 <DxLayoutBreakpoint MaxWidth="1200" @bind-IsActive="@IsMobileLayout" />
-<BlazoredToasts Position="ToastPosition.TopCenter"  Timeout="5" IconType="IconType.Material" ShowProgressBar="@true" ShowCloseButton="@true" /> 
+<BlazoredToasts Position="ToastPosition.TopCenter" Timeout="5" IconType="IconType.Material" ShowProgressBar="@true" ShowCloseButton="@true" />
 <div class="page">
     <DxGridLayout CssClass="page-layout">
         <Rows>
-            @if (IsMobileLayout)
-            {
+            @if (IsMobileLayout) {
                 <DxGridLayoutRow Areas="header" Height="auto"></DxGridLayoutRow>
                 <DxGridLayoutRow Areas="sidebar" Height="auto"></DxGridLayoutRow>
                 <DxGridLayoutRow Areas="content" />
-            }
-            else
-            {
+            } else {
                 <DxGridLayoutRow Areas="header header" Height="auto" />
                 <DxGridLayoutRow Areas="@(IsSidebarExpanded ? "sidebar content" : "content content")" />
             }
         </Rows>
         <Columns>
-            @if (!IsMobileLayout)
-            {
+            @if (!IsMobileLayout) {
                 <DxGridLayoutColumn Width="auto" />
                 <DxGridLayoutColumn />
             }
@@ -35,63 +31,53 @@
                     <NavMenu StateCssClass="@NavMenuCssClass" @bind-ToggleOn="@IsSidebarExpanded" />
                 </Template>
             </DxGridLayoutItem>
-            <DxGridLayoutItem Area="content" CssClass="content px-4 layout-item">
-                <Template> 
+            <DxGridLayoutItem Area="content" CssClass="content layout-item">
+                <Template>
                     <AuthorizeView>
-                        <Authorized>
-                            @Body
-                        </Authorized>
-                        <NotAuthorized><LoginRedirect/></NotAuthorized>
+                        <Authorized>@Body</Authorized>
+                        <NotAuthorized><LoginRedirect /></NotAuthorized>
                     </AuthorizeView>
-                </Template> 
+                </Template>
             </DxGridLayoutItem>
         </Items>
     </DxGridLayout>
 </div>
 @code {
-    string? NavMenuCssClass { get; set; }   
+    string? NavMenuCssClass { get; set; }
     bool _isMobileLayout;
-    bool IsMobileLayout
-    {
+    bool IsMobileLayout {
         get => _isMobileLayout;
-        set
-        {
+        set {
             _isMobileLayout = value;
             IsSidebarExpanded = !_isMobileLayout;
         }
     }
     bool _isSidebarExpanded = true;
-    bool IsSidebarExpanded
-    {
+    bool IsSidebarExpanded {
         get => _isSidebarExpanded;
-        set
-        {
-            if (_isSidebarExpanded != value)
-            {
+        set {
+            if (_isSidebarExpanded != value) {
                 NavMenuCssClass = value ? "expand" : "collapse";
                 _isSidebarExpanded = value;
             }
         }
     }
-    protected async override void OnInitialized()    {
-        navigationManager.LocationChanged += OnLocationChanged; 
-        IsSidebarExpanded = true;// menüyü ac
-        await InvokeAsync(StateHasChanged); 
+    protected async override void OnInitialized() {
+        navigationManager.LocationChanged += OnLocationChanged;
+        IsSidebarExpanded = true;
+        await InvokeAsync(StateHasChanged);
         base.OnInitialized();
         await Task.Delay(50);
-         IsSidebarExpanded = false;// menüyü Kapat
-        await InvokeAsync(StateHasChanged); 
+        IsSidebarExpanded = false;
+        await InvokeAsync(StateHasChanged);
     }
-    async void OnLocationChanged(object? sender, LocationChangedEventArgs args)
-    {
-        if (IsMobileLayout)
-        {
+    async void OnLocationChanged(object? sender, LocationChangedEventArgs args) {
+        if (IsMobileLayout) {
             IsSidebarExpanded = false;
             await InvokeAsync(StateHasChanged);
-        } 
+        }
     }
-    public void Dispose()
-    {
+    public void Dispose() {
         navigationManager.LocationChanged -= OnLocationChanged;
     }
 }

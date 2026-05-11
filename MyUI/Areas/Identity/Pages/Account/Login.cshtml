@@ -2,55 +2,46 @@
 @using My.Entities.Istasyonlar;
 @model LoginModel
 
-<div class="container">
-    
-    <div class="row text-center">
-        <div class="col">
-            @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-                {
-                <div class="alert alert-danger" role="alert">
-                    @Model.ErrorMessage
-                </div>
-                }
+<div class="login-card">
+    <h2>Sisteme Giriş</h2>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage)) {
+        <div class="login-error">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+            @Model.ErrorMessage
         </div>
-    </div>
+    }
 
-   <div></div>
-
-    <div class="row">
-        <div class="col-md-6 offset-md-3">
-            <form method="POST" style="top:21%;-ms-transform: translateY(21%);transform: translateY(21%);">
-                <div class="mb-3">
-                   
-                    <label for="txtistasyon" class="form-label">Istasyon</label>
-                    <br />
-                   @* <input asp-for="LoginVm.Istasyon" type="text" class="form-control" id="txtistasyon" />*@
-                    <select asp-for="LoginVm.Istasyon" asp-items="Model.Istasyonlar" style="margin-top:3px ;width:99%;height:40px; font-size:22px;border:solid;border-color:lightgray">
-                        <option value=""></option>
-                    </select>
-                </div>
-             @*    <div class="mb-3">
-                    <label for="txtQr" class="form-label">QrKodu</label>
-                    <input asp-for="LoginVm.QrCode" type="text" class="form-control" id="txtQr" />
-                </div> *@
-                <div class="mb-3">
-                    <label for="txtEmail" class="form-label">Kullan�c� Ad�</label>
-                    <input asp-for="LoginVm.UserName" type="text" class="form-control" id="txtEmail"  />
-                </div>
-
-                <div class="mb-3">
-                    <label for="txtPassword" class="form-label">�ifre</label>
-                    <input asp-for="LoginVm.Password" id="ItmNo" type="password" class="form-control" id="txtPassword" />
-                </div>
-
-                <div class="mb-3" align="center">
-                    <button type="submit" class="btn btn-outline-success btn-group-lg" style="width:25%;margin-top:5%">Giri�</button>
-                </div>
-
-            </form>
-                     
+    <form method="POST">
+        <div class="form-group-login">
+            <label for="selIstasyon">İstasyon</label>
+            <select asp-for="LoginVm.Istasyon"
+                    asp-items="Model.Istasyonlar"
+                    id="selIstasyon">
+                <option value="">— İstasyon Seçiniz —</option>
+            </select>
         </div>
 
-    </div>
+        <div class="form-group-login">
+            <label for="txtKullanici">Kullanıcı Adı</label>
+            <input asp-for="LoginVm.UserName"
+                   type="text"
+                   id="txtKullanici"
+                   placeholder="Kullanıcı adınızı girin"
+                   autocomplete="username" />
+        </div>
+
+        <div class="form-group-login">
+            <label for="txtSifre">Şifre</label>
+            <input asp-for="LoginVm.Password"
+                   type="password"
+                   id="txtSifre"
+                   placeholder="••••••••"
+                   autocomplete="current-password" />
+        </div>
+
+        <button type="submit" class="btn-login">Giriş Yap</button>
+    </form>
 </div>
- 
