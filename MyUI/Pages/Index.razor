@@ -18,100 +18,153 @@
     <MyMessageBoxPop @ref="@MsgBox" ShowCancelButton="MsgBoxShowCancelButton" />
     <MyPageBody>
         <Item>
-            <MyPageCaption Caption="@pageHeader" CssClass="text-white" StyleAdd="background-color:chocolate" />
-            <br />
-            <div>
-
+            <!-- Welcome Banner -->
+            <div class="dash-welcome">
+                <div class="dash-welcome-icon"><span class="oi oi-person"></span></div>
+                <div class="dash-welcome-text">
+                    <span class="dash-welcome-greeting">Hoş Geldin,</span>
+                    <span class="dash-welcome-name">@PersonelManager.Personel.AdiSoyadi</span>
+                </div>
                 @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
-                    if (MalKabulKullan) {
-                        <DxFormLayout>
-                            <DxFormLayoutItem ColSpanMd="4">
-                                <MyCardDashLight Text="Fire Giriş Fişi" Colors="CardColors.primary" Click="@FireGiris_Click"></MyCardDashLight>
-                            </DxFormLayoutItem>
-                            <DxFormLayoutItem ColSpanMd="4">
-                                <MyCardDashLight Text="Sarf Çıkış Fişi" Colors="CardColors.secondary" Click="@SarfCikis_Click"></MyCardDashLight>
-                            </DxFormLayoutItem>
-                            <DxFormLayoutItem ColSpanMd="4">
-                                <MyCardDashLight Text="MalKabul Fişi" Colors="CardColors.success" Click="@MalKabulGit_Click"></MyCardDashLight>
-                            </DxFormLayoutItem>
-                        </DxFormLayout>
-                    } else {
-                        <DxFormLayout>
-                            <DxFormLayoutItem ColSpanMd="6">
-                                <MyCardDashLight Text="Fire Giriş Fişi" Colors="CardColors.primary" Click="@FireGiris_Click"></MyCardDashLight>
-                            </DxFormLayoutItem>
-                            <DxFormLayoutItem ColSpanMd="6">
-                                <MyCardDashLight Text="Sarf Çıkış Fişi" Colors="CardColors.secondary" Click="@SarfCikis_Click"></MyCardDashLight>
-                            </DxFormLayoutItem>
-                        </DxFormLayout>
-                    }
-
-                    <DxFormLayout>
-                        <DxFormLayoutItem ColSpanMd="4">
-                            <MyCardDash Text="Aktif Olan İş Emirleri" Colors="CardColors.success" Icon="oi oi-cog"
-                                        Miktar="@adetAktif" Click="@AktifEmir_Click"></MyCardDash>
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem ColSpanMd="4">
-                            <MyCardDash Text="Durdurulan İş Emirleri" Colors="CardColors.danger" Icon="oi oi-media-pause"
-                                        Miktar="@adetDurdurulan" Click="@DurdurulanEmir_Click"></MyCardDash>
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem ColSpanMd="4">
-                            <MyCardDash Text="Bekleyen İş Emirleri" Colors="CardColors.info" Icon="oi oi-clock"
-                                        Miktar="@adetBekleyen" Click="@BekleyenEmir_Click"></MyCardDash>
-                        </DxFormLayoutItem>
-                    </DxFormLayout>
+                    <div class="dash-welcome-station">
+                        <span class="oi oi-monitor"></span> @PersonelManager.Istasyon
+                    </div>
                 }
-
-                <DxFormLayout>
-                    <DxFormLayoutItem ColSpanMd="4">
-                        <MyCardDashLight Text="Fire ve Sarf Fişleri" Size="5" Colors="CardColors.black" Click="@Fisler_Click"></MyCardDashLight>
-                    </DxFormLayoutItem>
-                    <DxFormLayoutItem ColSpanMd="4">
-                        <MyCardDashLight Text="İstasyon Hareket Detayları" Size="5" Colors="CardColors.dark" Click="@IstasyonHareketDetyalar_Click"></MyCardDashLight>
-                    </DxFormLayoutItem>
-
-
-                    @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
-                        <DxFormLayoutItem ColSpanMd="2">
-                            <MyCardDashLight2 Size="7" Colors="CardColors.danger" Click="@PlanlamaciCagir_Click">
-                                <Text>
-                                    Planlamacı <br />&nbsp; Çağır
-                                </Text>
-                            </MyCardDashLight2>
-                        </DxFormLayoutItem>
-                        <DxFormLayoutItem ColSpanMd="2">
-                            <MyCardDashLight2 Size="7" Colors="CardColors.danger" Click="@BakimciCagir_Click">
-                                <Text>Bakımcı <br /> &nbsp; Çağır </Text>
-                            </MyCardDashLight2>
-                        </DxFormLayoutItem>
-                    }
-                </DxFormLayout>
-
-                <DxFormLayout>
-                    <DxFormLayoutItem ColSpanMd="12">
-                        <marquee><h4 style="color:darkred">@acilmesaj</h4></marquee>
-                    </DxFormLayoutItem>
-                </DxFormLayout>
-                <br>
-                <DxFormLayout>
-                    <DxFormLayoutItem ColSpanMd="4">
-
-                        <div class="btn-group-sm mr-2" role="group" style="padding-left:10px; margin-top:5px ;  max-height:150px; min-height:40px;">
-                            <img alt="" src="@QRByte" height="96" />
-                            <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="openFullscreen();">Full Ekran</button>
-                            <button type="button" style="min-height:50px;" class="btn btn-info mybtn" onclick="closeFullscreen();">Norm.Ekran</button>
-
-                        </div>
-
-                    </DxFormLayoutItem>
-
-                </DxFormLayout>
-
-
-
-
             </div>
 
+            @if (!string.IsNullOrEmpty(acilmesaj)) {
+                <div class="dash-alert-banner">
+                    <span class="alert-icon"><span class="oi oi-warning"></span></span>
+                    <div class="alert-marquee-wrap">
+                        <div class="alert-marquee-track">
+                            <span>@acilmesaj</span>
+                            <span class="alert-sep">&#9679;</span>
+                            <span>@acilmesaj</span>
+                            <span class="alert-sep">&#9679;</span>
+                            <span>@acilmesaj</span>
+                            <span class="alert-sep">&#9679;</span>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="dash-grid">
+
+                @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+                    <!-- Fiş Actions -->
+                    <div class="dash-section-label">İş Fişleri</div>
+                    <div class="dash-cards-row">
+                        <div class="dash-action-card dash-card-blue" @onclick="FireGiris_Click">
+                            <div class="dac-icon"><span class="oi oi-flame"></span></div>
+                            <div class="dac-body">
+                                <div class="dac-title">Fire Giriş Fişi</div>
+                                <div class="dac-sub">Fire kayıt girişi</div>
+                            </div>
+                            <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                        </div>
+                        <div class="dash-action-card dash-card-slate" @onclick="SarfCikis_Click">
+                            <div class="dac-icon"><span class="oi oi-task"></span></div>
+                            <div class="dac-body">
+                                <div class="dac-title">Sarf Çıkış Fişi</div>
+                                <div class="dac-sub">Sarf malzeme çıkışı</div>
+                            </div>
+                            <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                        </div>
+                        @if (MalKabulKullan) {
+                            <div class="dash-action-card dash-card-green" @onclick="MalKabulGit_Click">
+                                <div class="dac-icon"><span class="oi oi-inbox"></span></div>
+                                <div class="dac-body">
+                                    <div class="dac-title">Mal Kabul Fişi</div>
+                                    <div class="dac-sub">Gelen mal kabulü</div>
+                                </div>
+                                <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- İş Emirleri Stats -->
+                    <div class="dash-section-label">İş Emirleri</div>
+                    <div class="dash-cards-row">
+                        <div class="dash-stat-card dash-stat-green" @onclick="AktifEmir_Click">
+                            <div class="dsc-icon"><span class="oi oi-cog"></span></div>
+                            <div class="dsc-body">
+                                <div class="dsc-count">@adetAktif</div>
+                                <div class="dsc-label">Aktif İş Emri</div>
+                            </div>
+                        </div>
+                        <div class="dash-stat-card dash-stat-red" @onclick="DurdurulanEmir_Click">
+                            <div class="dsc-icon"><span class="oi oi-media-pause"></span></div>
+                            <div class="dsc-body">
+                                <div class="dsc-count">@adetDurdurulan</div>
+                                <div class="dsc-label">Durdurulan</div>
+                            </div>
+                        </div>
+                        <div class="dash-stat-card dash-stat-blue" @onclick="BekleyenEmir_Click">
+                            <div class="dsc-icon"><span class="oi oi-clock"></span></div>
+                            <div class="dsc-body">
+                                <div class="dsc-count">@adetBekleyen</div>
+                                <div class="dsc-label">Bekleyen</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <!-- Quick Links -->
+                <div class="dash-section-label">Hızlı Erişim</div>
+                <div class="dash-cards-row">
+                    <div class="dash-action-card dash-card-indigo" @onclick="Fisler_Click">
+                        <div class="dac-icon"><span class="oi oi-document"></span></div>
+                        <div class="dac-body">
+                            <div class="dac-title">Fire &amp; Sarf Fişleri</div>
+                            <div class="dac-sub">Fiş listesi ve detayları</div>
+                        </div>
+                        <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                    </div>
+                    <div class="dash-action-card dash-card-dark" @onclick="IstasyonHareketDetyalar_Click">
+                        <div class="dac-icon"><span class="oi oi-list"></span></div>
+                        <div class="dac-body">
+                            <div class="dac-title">Hareket Detayları</div>
+                            <div class="dac-sub">İstasyon hareket raporu</div>
+                        </div>
+                        <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                    </div>
+                    @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+                        <div class="dash-action-card dash-card-red" @onclick="PlanlamaciCagir_Click">
+                            <div class="dac-icon"><span class="oi oi-phone"></span></div>
+                            <div class="dac-body">
+                                <div class="dac-title">Planlamacı Çağır</div>
+                                <div class="dac-sub">Planlamacıya bildirim gönder</div>
+                            </div>
+                            <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                        </div>
+                        <div class="dash-action-card dash-card-red" @onclick="BakimciCagir_Click">
+                            <div class="dac-icon"><span class="oi oi-wrench"></span></div>
+                            <div class="dac-body">
+                                <div class="dac-title">Bakımcı Çağır</div>
+                                <div class="dac-sub">Bakımcıya bildirim gönder</div>
+                            </div>
+                            <div class="dac-arrow"><span class="oi oi-chevron-right"></span></div>
+                        </div>
+                    }
+                </div>
+
+                <!-- QR + Fullscreen -->
+                <div class="dash-bottom-row">
+                    <div class="dash-qr-box">
+                        <img alt="QR Kod" src="@QRByte" height="80" />
+                        <div class="dash-qr-label">Kullanıcı QR</div>
+                    </div>
+                    <div class="dash-screen-btns">
+                        <button class="btn btn-outline-secondary dash-screen-btn" onclick="openFullscreen();">
+                            <span class="oi oi-fullscreen-enter"></span> Tam Ekran
+                        </button>
+                        <button class="btn btn-outline-secondary dash-screen-btn" onclick="closeFullscreen();">
+                            <span class="oi oi-fullscreen-exit"></span> Normal
+                        </button>
+                    </div>
+                </div>
+
+            </div>
         </Item>
     </MyPageBody>
 
@@ -344,3 +397,221 @@
 
     #endregion
 }
+
+<style>
+/* === Welcome Banner === */
+.dash-welcome {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #0D47A1 0%, #1565C0 60%, #1976D2 100%);
+    border-radius: 14px;
+    padding: 16px 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 16px rgba(13,71,161,0.3);
+}
+.dash-welcome-icon {
+    width: 46px; height: 46px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; color: #fff;
+    flex-shrink: 0;
+}
+.dash-welcome-text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+.dash-welcome-greeting { font-size: 0.78rem; color: rgba(255,255,255,0.6); }
+.dash-welcome-name { font-size: 1.2rem; font-weight: 700; color: #fff; }
+.dash-welcome-station {
+    background: rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.9);
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    display: flex; align-items: center; gap: 6px;
+}
+
+/* === Alert Banner (kayan yazı) === */
+.dash-alert-banner {
+    background: linear-gradient(90deg, #B71C1C 0%, #C62828 40%, #B71C1C 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0;
+    margin-bottom: 14px;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 2px 12px rgba(183,28,28,0.4);
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    min-height: 44px;
+}
+.alert-icon {
+    display: flex; align-items: center; justify-content: center;
+    padding: 0 14px;
+    background: rgba(0,0,0,0.2);
+    font-size: 18px;
+    flex-shrink: 0;
+    border-right: 1px solid rgba(255,255,255,0.15);
+    animation: blink-icon 1.2s ease-in-out infinite;
+}
+@@keyframes blink-icon {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.4; }
+}
+.alert-marquee-wrap {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+.alert-marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    white-space: nowrap;
+    animation: marquee-scroll 18s linear infinite;
+    padding-left: 20px;
+}
+.alert-marquee-track span { letter-spacing: 0.03em; }
+.alert-sep { margin: 0 20px; opacity: 0.5; font-size: 8px; }
+@@keyframes marquee-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* === Dashboard grid wrapper === */
+.dash-grid { display: flex; flex-direction: column; gap: 6px; }
+
+.dash-section-label {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #475569;
+    padding: 10px 2px 6px;
+}
+
+/* === Cards Row === */
+.dash-cards-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+/* === Action Card (Fire Giriş, Sarf vb.) === */
+.dash-action-card {
+    flex: 1 1 0;
+    min-width: 180px;
+    min-height: 90px;
+    border-radius: 14px;
+    padding: 20px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    position: relative;
+    overflow: hidden;
+}
+.dash-action-card::after {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 80px; height: 80px;
+    background: rgba(255,255,255,0.10);
+    border-radius: 50%;
+}
+.dash-action-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+.dash-action-card:active { transform: translateY(-1px) scale(0.98); }
+
+.dac-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; color: rgba(255,255,255,0.95);
+    flex-shrink: 0;
+}
+.dac-body { flex: 1; }
+.dac-title { font-size: 1.05rem; font-weight: 700; color: #fff; line-height: 1.2; }
+.dac-sub   { font-size: 0.8rem; color: rgba(255,255,255,0.65); margin-top: 3px; }
+.dac-arrow { color: rgba(255,255,255,0.5); font-size: 14px; }
+
+/* Action card color variants */
+.dash-card-blue   { background: linear-gradient(135deg, #1565C0, #1976D2); }
+.dash-card-slate  { background: linear-gradient(135deg, #37474F, #546E7A); }
+.dash-card-green  { background: linear-gradient(135deg, #1B5E20, #2E7D32); }
+.dash-card-indigo { background: linear-gradient(135deg, #1A237E, #283593); }
+.dash-card-dark   { background: linear-gradient(135deg, #212121, #37474F); }
+.dash-card-red    { background: linear-gradient(135deg, #B71C1C, #C62828); }
+
+/* === Stat Card (İş Emirleri) === */
+.dash-stat-card {
+    flex: 1 1 0;
+    min-width: 140px;
+    min-height: 90px;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    text-align: left;
+}
+.dash-stat-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+.dash-stat-card:active { transform: scale(0.97); }
+
+.dsc-icon {
+    font-size: 26px; opacity: 0.75;
+    width: 48px; height: 48px; border-radius: 12px;
+    background: rgba(255,255,255,0.18);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.dsc-body { display: flex; flex-direction: column; gap: 2px; }
+.dsc-count {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.03em;
+}
+.dsc-label { font-size: 0.82rem; color: rgba(255,255,255,0.8); font-weight: 600; letter-spacing: 0.02em; }
+
+/* Stat card color variants */
+.dash-stat-green { background: linear-gradient(135deg, #1B5E20, #2E7D32); color: #fff; }
+.dash-stat-red   { background: linear-gradient(135deg, #B71C1C, #E53935); color: #fff; }
+.dash-stat-blue  { background: linear-gradient(135deg, #01579B, #0277BD); color: #fff; }
+
+/* === Bottom Row (QR + screen) === */
+.dash-bottom-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+}
+.dash-qr-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.dash-qr-label { font-size: 0.7rem; color: #64748B; font-weight: 600; }
+.dash-screen-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.dash-screen-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 0.85rem; padding: 8px 16px;
+    border-radius: 8px;
+}
+</style>
