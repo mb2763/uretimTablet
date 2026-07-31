@@ -1,0 +1,289 @@
+{
+  "/": {
+    "Baslik": "Ana Sayfa / Panel",
+    "Amac": "Giris sonrasi acilan ana panel. Oturum acan personeli ve secili istasyonu gosterir; istasyona ait aktif, durdurulan ve bekleyen is emri sayaclarini canli kart olarak listeler ve diger ekranlara hizli erisim verir.",
+    "Onkosul": "Kullanici giris yapmis olmali. Istasyon bazli sayac ve fis kartlari yalnizca giriste bir istasyon secilmisse gorunur.",
+    "Sonra": "Tiklanan karta gore ilgili sayfaya gidilir veya fis olusturma popup'i acilir. Bu ekran sadece sayac okur, dogrudan veri degistirmez.",
+    "Butonlar": [
+      "Fire Giris Fisi — Fire giris fisi olusturma popup'ini acar",
+      "Sarf Cikis Fisi — Sarf cikis fisi olusturma popup'ini acar",
+      "Mal Kabul Fisi — Mal kabul listesine gider (Mal Kabul ayari acikken)",
+      "Aktif Is Emri — Aktif islemler sayfasina gider",
+      "Durdurulan — Durdurulan islemler sayfasina gider",
+      "Bekleyen — Bekleyen islemler sayfasina gider",
+      "Fire & Sarf Fisleri — Fis listesine gider",
+      "Hareket Detaylari — Istasyon hareket detaylarina gider",
+      "Planlamaci Cagir — Planlama ekibine SMS gonderme popup'ini acar",
+      "Bakimci Cagir — Bakim ekibine SMS gonderme popup'ini acar",
+      "Tam Ekran / Normal — Tam ekran modunu acar veya kapatir"
+    ],
+    "Istasyon": "Tum sayaclar giriste secilen istasyona gore filtrelenir. Bekleyen sayisi, o istasyona henuz islenmemis is emirlerini gosterir.",
+    "Notlar": "Sayaclar 5 dakikada bir, QR kod 60 saniyede bir otomatik yenilenir. Acil duyuru mesaji ust banttan kayan yazi olarak gosterilir."
+  },
+  "/istasyontakip": {
+    "Baslik": "Istasyon Takip",
+    "Amac": "Bitmemis tum istasyon takip hareketlerini istasyon kodu bazinda gruplayip her istasyon icin bir kart gosterir. Secilen aktif is emrinin kullanilan stoklari ayri panelde listelenir.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisi olmali. Istasyon kartlarinin dolmasi icin takip hareketi veya bekleyen kayit bulunmali.",
+    "Sonra": "Salt-okunur ekrandir, veri yazmaz. 'Stok' butonuna basilinca alttaki grid secili is emrinin stok hareketleriyle dolar; ekran disina cikilmaz.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Stok — Secili aktif is emrinin kullanilan stoklarini alt panelde gosterir",
+      "Akordeon basliklari — Istasyon listesi ve Stoklar panellerini acar/kapar"
+    ],
+    "Istasyon": "Is emirleri istasyon koduna gore gruplanir; her kart bir istasyonu temsil eder. Akis motoru tetiklenmez, yalnizca o anki istasyon durumlari (Aktif/Durduruldu/Bekleyen) okunur.",
+    "Notlar": "Adres sonuna ?Refresh=true eklenince liste yeniden yuklenir."
+  },
+  "/aktifislemler": {
+    "Baslik": "Aktif Islem",
+    "Amac": "Operatorun istasyonundaki tek aktif isi yonetir: uretim adedi girisi, fire mamul girisi, uretim bitirme, olcum girisi ve kullanilan/alternatif stok yonetimi. Is icin QR kod uretir.",
+    "Onkosul": "Istasyonda durumu Aktif olan bir is emri olmali (Bekleyen'den Baslat ile gelinir). Aktif is yoksa bilgi verip ana sayfaya doner. Istasyon Personeli yetkisi gerekli.",
+    "Sonra": "Uretim/fire girisi onaylaninca miktarlar guncellenir ve uretim akisi isletilir. Bitir ile is tamamlanir ve ana sayfaya donulur; Durdur ile is durdurulup ana sayfaya donulur.",
+    "Butonlar": [
+      "Durdur — Durdurma sebebi popup'ini acip isi durdurur",
+      "Uretim Ad.Gir — Uretilen mamul adedini girer",
+      "Fir.Mamul Gir — Fire mamul girisini alir",
+      "Bitir — Isi tamamlar (uretim bitis)",
+      "Olcum — Olcum degeri girisi (olcum zorunlu islerde gorunur)",
+      "Fire Hareketleri — Daha once girilen stok firelerini listeler",
+      "F.Giris — Secili kullanilan stok icin fire girisi yapar",
+      "Sec — Kullanilan stogu alternatif stokla degistirir",
+      "Ana Sayfa / Durdurulan / Bekleyen — Ilgili sayfaya gider",
+      "Tam Ekran / Normal — Tam ekran modunu acar/kapatir"
+    ],
+    "Istasyon": "Uretim bitisinde, uretim bir sonraki operasyon/istasyona aktarilir; istasyon gruplama acikken siradaki istasyonda yeni is olusur. Bu ekran 'uret ve sonrakine devret' adimidir.",
+    "Notlar": "Sayfa tek aktif is varsayar. QR kod 60 saniyede bir yenilenir. Bitiste kalan miktar varsa once kalan iptale yazilmalidir."
+  },
+  "/bekleyenislemler": {
+    "Baslik": "Bekleyen Islem",
+    "Amac": "Operatorun istasyonu icin henuz takip kaydi acilmamis ve kalan miktari olan is emirlerini listeler. Her satirda 'Baslat' ile is Aktif duruma alinir.",
+    "Onkosul": "Planlama tarafinda uretim emri/operasyon/istasyon olusmus, kalan miktar sifirdan buyuk ve bu kayit icin takip hareketi henuz acilmamis olmali. Istasyon Personeli yetkisi gerekli.",
+    "Sonra": "'Baslat' ile istasyonda baska aktif is yoksa is Aktif yapilir (kayit ve log olusur) ve aktif islemler sayfasina gidilir. Mal Kabul ayari acikken once mal kabul kontrolu gecmelidir.",
+    "Butonlar": [
+      "Baslat — Secili is emrini baslatir (Aktif yapar)",
+      "Ana Sayfa — Ana sayfaya gider",
+      "Aktif Islem — Aktif islemler sayfasina gider",
+      "Durdurulan Islem — Durdurulan islemler sayfasina gider",
+      "Full Ekran / Norm.Ekran — Tam ekran modunu acar/kapatir"
+    ],
+    "Istasyon": "Liste yalnizca operatorun istasyon kodu icin filtrelenir. Bekleyenler operasyon sirasina gore planlamadan uretilir; bu sayfa o istasyona dusen siradaki isleri gosterir.",
+    "Notlar": "Baslatma sirasinda opsiyonel baslatma sorunu ve aciklama girilebilir."
+  },
+  "/durdurulanislemler": {
+    "Baslik": "Durdurulan Islem",
+    "Amac": "Operatorun istasyonunda durumu Durduruldu olan isleri listeler. 'Baslat' ile is tekrar Aktif yapilabilir.",
+    "Onkosul": "Aktif iste daha once 'Durdur' yapilmis olmali. Istasyon Personeli yetkisi gerekli.",
+    "Sonra": "'Baslat' ile istasyonda baska aktif is yoksa is Aktif yapilir ve aktif islemler sayfasina gidilir. Istasyonda zaten aktif is varsa hata verir.",
+    "Butonlar": [
+      "Baslat — Durdurulan isi tekrar Aktif yapar",
+      "Ana Sayfa / Aktif Islem / Bekleyen Islem — Ilgili sayfaya gider",
+      "Full Ekran / Norm.Ekran — Tam ekran modunu acar/kapatir"
+    ],
+    "Istasyon": "Yalnizca operatorun istasyonu icin filtrelenir.",
+    "Notlar": "Baslat sadece o istasyonda baska aktif is yoksa calisir (tek aktif is kurali)."
+  },
+  "/bitenislemler": {
+    "Baslik": "Biten Islem",
+    "Amac": "Operatorun istasyonunda durumu Bitti olan tamamlanmis isleri salt-okunur listeler (gecmis uretimler).",
+    "Onkosul": "Aktif iste uretim bitis yapilmis olmali (durumu Bitti). Istasyon Personeli yetkisi gerekli.",
+    "Sonra": "Sadece listeleme yapilir; yeniden baslatma yoktur.",
+    "Butonlar": [
+      "Ana Sayfa / Aktif Islem / Bekleyen Islem — Ilgili sayfaya gider"
+    ],
+    "Istasyon": "Yalnizca operatorun istasyonu icin filtrelenir.",
+    "Notlar": ""
+  },
+  "/aktifislemlist": {
+    "Baslik": "Aktif Islemler (Liste)",
+    "Amac": "Su anda Aktif durumda olan (baslatilmis ama bitmemis) tum istasyon takip hareketlerini grid'de listeler. Yonetim/izleme ekranidir.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Listenin dolu olmasi icin daha once is emirleri baslatilmis olmalidir.",
+    "Sonra": "Salt-okunur ekrandir, hicbir veriyi degistirmez. Sadece kolon duzeni tarayiciya kaydedilir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Akordeon basligi — Listeyi acar/kapatir",
+      "Sayfalama / Sayfa boyutu — Grid icinde gezinme"
+    ],
+    "Istasyon": "Her satir bir operasyona/istasyona baglidir; ancak bu ekran akis motorunu tetiklemez, yalnizca mevcut aktif hareketleri gosterir.",
+    "Notlar": "Grid sag tik menusuyle kolonlar gizlenip gosterilebilir; duzen otomatik kaydedilir."
+  },
+  "/bekleyenislemlist": {
+    "Baslik": "Bekleyen Islemler (Liste)",
+    "Amac": "Henuz herhangi bir istasyon takip hareketi olusturulmamis ancak uretilecek kalan miktari olan is emri/istasyon satirlarini listeler (siraya girmis ama henuz islenmemis isler).",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Kalan miktari sifirdan buyuk ve hic takip hareketi acilmamis kayitlar bulunmali.",
+    "Sonra": "Salt-okunur ekrandir, veriyi degistirmez. Sadece kolon duzeni tarayiciya kaydedilir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Akordeon basligi — Listeyi acar/kapatir",
+      "Sayfalama / Sayfa boyutu — Grid icinde gezinme"
+    ],
+    "Istasyon": "Her satir bir operasyon-istasyon eslesmesidir. Bir is baslatildiginda bu listeden cikip Aktif listesine gecer.",
+    "Notlar": "Grid sag tik menusuyle kolon duzeni ayarlanabilir."
+  },
+  "/durdurulanislemlist": {
+    "Baslik": "Durdurulan Islemler (Liste)",
+    "Amac": "Durumu Durduruldu olan istasyon takip hareketlerini listeler. Bir sebeple duraklatilmis isleri izlemek/raporlamak icin kullanilir.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Listede kayit cikmasi icin saha akisinda bir isin 'durdur' adimiyla durdurulmus olmasi gerekir.",
+    "Sonra": "Salt-okunur ekrandir, veriyi degistirmez. Sadece kolon duzeni tarayiciya kaydedilir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Akordeon basligi — Listeyi acar/kapatir",
+      "Sayfalama / Sayfa boyutu — Grid icinde gezinme"
+    ],
+    "Istasyon": "Durdurma islemi bu listeden yapilmaz; burada yalnizca durdurulmus kayitlar gosterilir.",
+    "Notlar": "Grid sag tik menusuyle kolon duzeni ayarlanabilir."
+  },
+  "/bitenislemlist": {
+    "Baslik": "Biten Islemler (Liste)",
+    "Amac": "Durumu Bitti olan, saha akisinda bitirilmis istasyon takip hareketlerini listeler. Tamamlanan islerin izleme/raporu icindir.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Ilgili hareketin saha akisinda bitirilmis olmasi gerekir.",
+    "Sonra": "Salt-okunur ekrandir, veriyi degistirmez. Sadece kolon duzeni tarayiciya kaydedilir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Akordeon basligi — Listeyi acar/kapatir",
+      "Sayfalama / Sayfa boyutu — Grid icinde gezinme"
+    ],
+    "Istasyon": "Bir hareket bitirilince sonraki istasyona sevk tetiklenebilir; bu liste sadece bitmis kayitlari raporlar, sevk islemi baslatmaz.",
+    "Notlar": "Grid sag tik menusuyle kolon duzeni ayarlanabilir."
+  },
+  "/istasyonkontrol": {
+    "Baslik": "Istasyon Kontrol Listesi",
+    "Amac": "Daha once girilmis istasyon kontrol (kalite/sayim) kayitlarini tarih araligi ve serbest metin filtresiyle listeler. Salt goruntuleme amaclidir.",
+    "Onkosul": "Kullanici giris yapmis olmali. Listede veri gorunmesi icin daha once Kontrol Ekle ekranindan kayit girilmis olmalidir.",
+    "Sonra": "'Ara' ile filtreli kayitlar cekilip grid yenilenir. Hicbir tablo degismez (yalnizca okuma).",
+    "Butonlar": [
+      "Ara — Tarih ve metin filtresiyle kontrol listesini getirir",
+      "Baslangic / Bitis — Tarih araligi filtresi",
+      "Ara (metin) — Istasyon kodu, recete kodu ve recete adinda arar"
+    ],
+    "Istasyon": "Uretim akis motoruyla baglantisi yoktur; istasyon kodu yalnizca filtre/gosterim metnidir.",
+    "Notlar": "Grid sag tik menusuyle kolon duzeni ayarlanabilir."
+  },
+  "/istasyonkontrolekle": {
+    "Baslik": "Istasyon Kontrol Ekle",
+    "Amac": "Bir QR/barkod okutarak istasyon kontrol kaydi olusturur. Okunan barkod personel, istasyon kodu, tarih, recete kodu/adi ve miktar alanlarina ayristirilir, karta gosterilir ve kaydedilir.",
+    "Onkosul": "Kullanici giris yapmis olmali. Elde 6 alanli (noktali virgulle ayrilmis) formatta kodlanmis bir barkod/QR bulunmali. Barkod okunana kadar Kaydet butonu gizlidir.",
+    "Sonra": "'Kaydet' ile yeni kontrol kaydi tabloya yazilir. Basari sonrasi tum alanlar temizlenir, Kaydet butonu tekrar gizlenir ve ayni ekranda kalinir. Yeni kayit Kontrol Listesinde gorunur.",
+    "Butonlar": [
+      "Barkod Oku — Kamera barkod tarayicisini acar",
+      "Kaydet — Okunan bilgilerden kontrol kaydi olusturur (barkod okuduktan sonra gorunur)",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Uretim akis motoru veya operasyon sirasi tetiklenmez; istasyon kodu yalnizca barkoddan ayristirilip kaydedilen metin alanidir.",
+    "Notlar": "Barkod formati noktali virgulle ayrilir: personel;istasyonkodu;tarih;recetekodu;receteadi;miktar. Miktar sadece rakamsa kaydedilir, aksi halde sifir yazilir."
+  },
+  "/malkabullist": {
+    "Baslik": "Mal Kabul Listesi",
+    "Amac": "Istasyon kisitlamasi olmadan tum istasyonlardaki Mal Kabul fislerini arayan/gozleyen genel (idari) liste sayfasidir. Detayda stok hareketlerini stok/parti/lot bazinda gruplayip toplar.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Mal Kabul fis kayitlari mevcut olmali.",
+    "Sonra": "Salt-okuma sayfasidir; onay/kayit veya baska ekrana yonlendirme yoktur. Acildiginda tam ekran moduna gecer.",
+    "Butonlar": [
+      "Ara — Istasyon kodu/adi ve is emri/siparis koduna gore arar",
+      "Bekleyenler / Tumu — Sadece beklemede olan fisleri filtreler",
+      "Detay — Secili fisin gruplanmis stok hareketlerini alt grid'de gosterir",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Sorgu yalnizca ilk operasyon (Sira 1) istasyonuna ait fisleri kapsar; ancak istasyon kodu sabitlenmez, tum istasyonlar gorunur.",
+    "Notlar": "Istasyona dusen kendi fisleriniz icin Istasyon Mal Kabul listesini kullanin."
+  },
+  "/istasyonmalkabullist": {
+    "Baslik": "Istasyon Mal Kabul Listesi",
+    "Amac": "Login olmus personelin bagli oldugu istasyona dusen Mal Kabul fislerini listeler. Mal Kabul modulunun ana giris noktasidir; tarih/metin/'Bekleyenler' filtreli arama ve fis secimi yapar.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Ilgili istasyon icin Mal Kabul fis kayitlari olusmus olmali.",
+    "Sonra": "Bu ekran veriyi sadece okur. Bir fis 'Kontrol' popup'i ile bulundugunda Mal Kabul Fis ekranina gecilir; onay/kayit orada yapilir.",
+    "Butonlar": [
+      "Ara — Tarih ve metin filtresiyle fis listesini yeniler",
+      "Bekleyenler / Tumu — Sadece beklemede olan fisleri filtreler",
+      "Kontrol — Is emri no okutup ilgili fisi bulan popup'i acar",
+      "Detay — Secili fisin stok hareketlerini alt grid'de gosterir",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Liste yalnizca login olunan istasyona ve is emrinin ilk operasyonuna (Sira 1) ait fisleri gosterir. Mal kabul, akistaki ilk istasyon adimidir.",
+    "Notlar": "Sayfa basligi bagli istasyon kodunu gosterir."
+  },
+  "/malkabulfis": {
+    "Baslik": "Mal Kabul Fis",
+    "Amac": "Tek bir Mal Kabul fisinin baslik ve stok hareketlerini gosterir. Operator her stok satirini barkod/elle okutarak 'Stok Kontrol' ile OK isaretler; tum satirlar OK olunca fisi onaylar. Modulun asil islem (yazma) ekranidir.",
+    "Onkosul": "Gecerli bir fis ile gelinmeli (genelde Istasyon Mal Kabul listesindeki secimle). Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisine sahip olmali. Fisin stok hareketleri mevcut olmali.",
+    "Sonra": "'Onayla ve Kaydet' basariliysa fis 'Kontrol Edildi' durumuna gecer, aparat zorunluysa once kullanilan aparat yazilir; bilgi mesaji gosterilip ana sayfaya donulur ve fis bekleyenlerden duser.",
+    "Butonlar": [
+      "Stok Kontrol — Stok satirlarini barkod/elle okutup OK isaretleyen popup'i acar",
+      "Onayla ve Kaydet — Tum satirlar OK ise fisi onaylar (aparat zorunluysa aparat dolu olmali)",
+      "Kul.Aparat — Kullanilan aparat girisi (yalnizca aparat zorunluysa gorunur)",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Fis, is emrinin ilk operasyonuna (Sira 1) baglidir; aparat guncellemesi de bu ilk operasyona yazilir. Onay sonrasi sevk/sonraki istasyon islemi bu sayfada yapilmaz.",
+    "Notlar": "Satir kontrol durumu sadece bellekte tutulur; DB'ye yazilan tek sey fisin tepe durumudur. Onay tum satirlarin OK olmasini zorunlu kilar."
+  },
+  "/fisler": {
+    "Baslik": "Fire ve Sarf Fisleri",
+    "Amac": "Yalnizca fis turundeki (Fire Giris Fisi, Sarf Cikis Fisi) hareket detaylarini tarih/metin/tur filtreleriyle listeler. Operatorun olusturdugu fislerin gozden gecirildigi salt-okuma listesidir.",
+    "Onkosul": "Kullanici giris yapmis olmali. Sayfa bos acilir, veri otomatik yuklenmez.",
+    "Sonra": "'Ara' ile fis listesi cekilip grid dolar. Veritabaninda degisiklik yapmaz (salt liste).",
+    "Butonlar": [
+      "Ara — Filtreleri uygulayip fis listesini getirir",
+      "Baslangic / Bitis — Tarih araligi filtresi",
+      "Ara (metin) — Stok kodu/adinda arar",
+      "Islem Turu — Fire Giris / Sarf Cikis turune gore filtreler",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Istasyon Personeli icin liste yalnizca kendi kayitlariyla sinirlanir; istasyon kodu filtresi yoktur.",
+    "Notlar": "Grid satirina tiklayinca detay acilmaz (salt listeleme)."
+  },
+  "/istasyonhareketdetaylar": {
+    "Baslik": "Hareket Detaylari",
+    "Amac": "Uretim akisindan olusan hareket detaylarini (Mamul Giris, Fire Mamul Giris, Uretim Bitis, Uretim Iptal) listeler. Fis listesinin uretim-hareketleri muadilidir.",
+    "Onkosul": "Kullanici giris yapmis olmali. Sayfa bos acilir, veri otomatik yuklenmez.",
+    "Sonra": "'Ara' ile hareket detaylari cekilip grid dolar. Veritabaninda degisiklik yapmaz.",
+    "Butonlar": [
+      "Ara — Filtreleri uygulayip hareket detaylarini getirir",
+      "Baslangic / Bitis — Tarih araligi filtresi",
+      "Ara (metin) — Stok kodu/adinda arar",
+      "Islem Turu — Mamul Giris / Fire / Uretim Bitis / Iptal turune gore filtreler",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Istasyon Personeli icin liste yalnizca kendi kayitlariyla sinirlanir; istasyon kodu filtresi uygulanmaz (istasyon bazli varyanttan farki budur).",
+    "Notlar": "Fisleri degil, uretim girislerini gosterir."
+  },
+  "/istasyonhareketdetaylar-istasyon": {
+    "Baslik": "Hareket Detaylari (Istasyon)",
+    "Amac": "Uretim hareket detaylarini (Mamul Giris, Fire Mamul Giris, Uretim Bitis, Uretim Iptal) yalnizca oturum acan personelin istasyonu icin listeler. Hareket Detaylari sayfasinin istasyon bazli varyantidir.",
+    "Onkosul": "Kullanici giris yapmis ve bir istasyona atanmis olmali. Sayfa bos acilir, veri otomatik yuklenmez.",
+    "Sonra": "'Ara' ile hareket detaylari cekilip grid dolar. Veritabaninda degisiklik yapmaz.",
+    "Butonlar": [
+      "Ara — Filtreleri uygulayip istasyona ait hareket detaylarini getirir",
+      "Baslangic / Bitis — Tarih araligi filtresi",
+      "Ara (metin) — Stok kodu/adinda arar",
+      "Islem Turu — Mamul Giris / Fire / Uretim Bitis / Iptal turune gore filtreler",
+      "Geri — Onceki sayfaya doner"
+    ],
+    "Istasyon": "Liste daima oturum personelinin istasyonuna kilitlidir ve o istasyonun tum hareketlerini gosterir; kendi kayitlarina gore personel filtresi burada uygulanmaz.",
+    "Notlar": "Sayfa basligi bagli istasyon kodunu gosterir."
+  },
+  "/istasyonsevk": {
+    "Baslik": "Sevk",
+    "Amac": "Durumu Durduruldu veya Aktif olan istasyon takip hareketlerini listeler; her satirdaki 'Sevk' butonuyla o is emrini baska bir istasyona sevk eder.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisi olmali. Sevk edilecek isin aktif veya durdurulmus bir takip kaydi olmali.",
+    "Sonra": "'Sevk' popup'inda hedef istasyon ve aciklama girilip kaydedilince is, secilen istasyona tasinir (yeni durdurulmus hareket olusur, istasyon kodu guncellenir ve log yazilir). Liste yenilenir, ayni ekranda kalinir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Sevk (satir) — Sevk popup'ini acar",
+      "Sevk (popup) — Sevki kaydeder",
+      "Iptal (popup) — Sevki yapmadan kapatir"
+    ],
+    "Istasyon": "Sevk, isin atandigi istasyonu hedef istasyona degistirir; boylece is akista baska istasyona tasinir. Otomatik sonraki-istasyon akisindan farkli olarak hedef istasyon elle secilir.",
+    "Notlar": "Sevk edilen yeni hareket durdurulmus olarak baslar; istasyon secilmezse uyari verir."
+  },
+  "/istasyonbekleyensevk": {
+    "Baslik": "Bekleyen Sevk",
+    "Amac": "Henuz takip hareketi baslamamis ve kalan miktari olan bekleyen is emirlerini listeler; 'Sevk' butonuyla bekleyen isi baska istasyona atar.",
+    "Onkosul": "Personel giris yapmis ve Istasyon Personeli (veya admin) yetkisi olmali. Uretim operasyonu olusturulmus, kalan miktari sifirdan buyuk ve takibi baslamamis bekleyen kayit olmali.",
+    "Sonra": "'Sevk' popup'inda hedef istasyon ve aciklama girilip kaydedilince bekleyen isin istasyonu degistirilir ve log yazilir. Liste yenilenir, ayni ekranda kalinir.",
+    "Butonlar": [
+      "Geri — Onceki sayfaya doner",
+      "Sevk (satir) — Sevk popup'ini acar",
+      "Sevk (popup) — Sevki kaydeder",
+      "Iptal (popup) — Sevki yapmadan kapatir"
+    ],
+    "Istasyon": "Bekleyen (henuz baslamamis) isin atandigi istasyonu, takip baslamadan once degistirir. Sevk sayfasindan farki: burada yeni takip hareketi olusturulmaz, sadece istasyon atamasi degisir.",
+    "Notlar": "Istasyon secilmezse uyari verir."
+  }
+}

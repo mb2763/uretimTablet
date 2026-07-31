@@ -85,3 +85,33 @@
         padding-bottom: 0;
     }
 }*/
+
+/* ===== Islem-sirasi adim rozetleri (menude 1,2,3... sira numaralari) ===== */
+.step {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    margin-right: 9px;
+    border-radius: 10px;
+    background: var(--c-accent, #FF6F00);
+    color: #fff;
+    font-size: 0.66rem;
+    font-weight: 800;
+    line-height: 1;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.3);
+}
+
+.sidebar-child .step {
+    background: rgba(255,111,0,.9);
+    min-width: 17px;
+    height: 17px;
+}
+
+.sidebar-toggle > span:nth-child(2) {
+    display: inline-flex;
+    align-items: center;
+}

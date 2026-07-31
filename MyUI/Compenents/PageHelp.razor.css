@@ -1,0 +1,98 @@
+.pagehelp-fab {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: none;
+    background: #1565c0;
+    color: #fff;
+    font-size: 26px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 10px rgba(0,0,0,.35);
+    z-index: 1050;
+}
+
+    .pagehelp-fab:hover {
+        background: #0d47a1;
+    }
+
+.pagehelp-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.45);
+    z-index: 1100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+}
+
+.pagehelp-modal {
+    background: #fff;
+    width: min(700px, 96vw);
+    max-height: 88vh;
+    overflow: auto;
+    border-radius: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,.45);
+}
+
+.pagehelp-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #1565c0;
+    color: #fff;
+    border-radius: 10px 10px 0 0;
+    font-size: 19px;
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+}
+
+.pagehelp-x {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+    line-height: 1;
+}
+
+.pagehelp-body {
+    padding: 16px 20px 22px;
+}
+
+    .pagehelp-body h4 {
+        margin: 16px 0 4px;
+        color: #1565c0;
+        font-size: 16px;
+    }
+
+    .pagehelp-body section:first-child h4 {
+        margin-top: 0;
+    }
+
+    .pagehelp-body p {
+        margin: 0 0 6px;
+        line-height: 1.55;
+        font-size: 15px;
+    }
+
+    .pagehelp-body ul {
+        margin: 0 0 6px;
+        padding-left: 22px;
+    }
+
+    .pagehelp-body li {
+        line-height: 1.5;
+        font-size: 15px;
+    }
+
+.pagehelp-route {
+    color: #888;
+    font-size: 12px;
+}

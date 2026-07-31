@@ -8,44 +8,35 @@
             <span>Ana Sayfa</span>
         </a>
 
+        @* ===== OPERATOR (kendi istasyonu) — uretim akis sirasi ===== *@
+        @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
+            <div class="sidebar-section-label">İstasyonum</div>
+
+            <div class="sidebar-group @(IsOpen("istasyon") ? "open" : "")">
+                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("istasyon")'>
+                    <span class="oi oi-monitor"></span>
+                    <span>Üretim Akışı</span>
+                    <span class="oi oi-chevron-right sidebar-chevron"></span>
+                </button>
+                <div class="sidebar-children">
+                    <a href="bekleyenislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick"><span class="step">1</span>Bekleyen İşlemler</a>
+                    <a href="aktifislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick"><span class="step">2</span>Aktif İşlemler</a>
+                    <a href="durdurulanislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick"><span class="step">3</span>Durdurulan İşlemler</a>
+                    <a href="bitenislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick"><span class="step">4</span>Biten İşlemler</a>
+                </div>
+            </div>
+        }
+
+        @* ===== YONETIM — islem sirasina gore (Mal Kabul -> Takip -> Uretim -> Kontrol -> Sevk) ===== *@
         @if (persAyari.Yetkili || persAyari.Admin) {
 
-            <div class="sidebar-section-label">Yönetim</div>
-
-            <div class="sidebar-group @(IsOpen("takip") ? "open" : "")">
-                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("takip")'>
-                    <span class="oi oi-pie-chart"></span>
-                    <span>Takip</span>
-                    <span class="oi oi-chevron-right sidebar-chevron"></span>
-                </button>
-                <div class="sidebar-children">
-                    <a href="istasyontakip" class="sidebar-link sidebar-child" @onclick="HandleNavClick">İstasyon Takip</a>
-                    <a href="istasyonkontrol" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Kontrol Listesi</a>
-                    <a href="istasyonkontrolekle" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Kontrol Ekle</a>
-                    <a href="istasyonsevk" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Sevk</a>
-                    <a href="istasyonbekleyensevk" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Bekleyen Sevk</a>
-                </div>
-            </div>
-
-            <div class="sidebar-group @(IsOpen("operasyon") ? "open" : "")">
-                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("operasyon")'>
-                    <span class="oi oi-cog"></span>
-                    <span>Operasyon</span>
-                    <span class="oi oi-chevron-right sidebar-chevron"></span>
-                </button>
-                <div class="sidebar-children">
-                    <a href="aktifislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Aktif İşlemler</a>
-                    <a href="durdurulanislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Durdurulan İşlemler</a>
-                    <a href="bekleyenislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Bekleyen İşlemler</a>
-                    <a href="bitenislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Biten İşlemler</a>
-                </div>
-            </div>
+            <div class="sidebar-section-label">Yönetim · İşlem Sırası</div>
 
             @if (MalKabulKullan) {
                 <div class="sidebar-group @(IsOpen("malkabul") ? "open" : "")">
                     <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("malkabul")'>
                         <span class="oi oi-inbox"></span>
-                        <span>Mal Kabul</span>
+                        <span><span class="step">1</span>Mal Kabul</span>
                         <span class="oi oi-chevron-right sidebar-chevron"></span>
                     </button>
                     <div class="sidebar-children">
@@ -53,14 +44,64 @@
                     </div>
                 </div>
             }
+
+            <div class="sidebar-group @(IsOpen("takip") ? "open" : "")">
+                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("takip")'>
+                    <span class="oi oi-pie-chart"></span>
+                    <span><span class="step">2</span>İş Emri Takip</span>
+                    <span class="oi oi-chevron-right sidebar-chevron"></span>
+                </button>
+                <div class="sidebar-children">
+                    <a href="istasyontakip" class="sidebar-link sidebar-child" @onclick="HandleNavClick">İstasyon Takip</a>
+                </div>
+            </div>
+
+            <div class="sidebar-group @(IsOpen("operasyon") ? "open" : "")">
+                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("operasyon")'>
+                    <span class="oi oi-cog"></span>
+                    <span><span class="step">3</span>Üretim İşlemleri</span>
+                    <span class="oi oi-chevron-right sidebar-chevron"></span>
+                </button>
+                <div class="sidebar-children">
+                    <a href="bekleyenislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Bekleyen İşlemler</a>
+                    <a href="aktifislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Aktif İşlemler</a>
+                    <a href="durdurulanislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Durdurulan İşlemler</a>
+                    <a href="bitenislemList" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Biten İşlemler</a>
+                </div>
+            </div>
+
+            <div class="sidebar-group @(IsOpen("kontrol") ? "open" : "")">
+                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("kontrol")'>
+                    <span class="oi oi-clipboard"></span>
+                    <span><span class="step">4</span>Kalite Kontrol</span>
+                    <span class="oi oi-chevron-right sidebar-chevron"></span>
+                </button>
+                <div class="sidebar-children">
+                    <a href="istasyonkontrol" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Kontrol Listesi</a>
+                    <a href="istasyonkontrolekle" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Kontrol Ekle</a>
+                </div>
+            </div>
+
+            <div class="sidebar-group @(IsOpen("sevk") ? "open" : "")">
+                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("sevk")'>
+                    <span class="oi oi-transfer"></span>
+                    <span><span class="step">5</span>Sevk</span>
+                    <span class="oi oi-chevron-right sidebar-chevron"></span>
+                </button>
+                <div class="sidebar-children">
+                    <a href="istasyonsevk" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Sonraki İstasyona Sevk</a>
+                    <a href="istasyonbekleyensevk" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Bekleyen Sevk</a>
+                </div>
+            </div>
         }
 
-        <div class="sidebar-section-label">İşlemler</div>
+        @* ===== KAYITLAR (her kullanici) ===== *@
+        <div class="sidebar-section-label">Kayıtlar</div>
 
         <div class="sidebar-group @(IsOpen("hareketler") ? "open" : "")">
             <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("hareketler")'>
                 <span class="oi oi-list"></span>
-                <span>Hareketler</span>
+                <span>Fişler &amp; Hareketler</span>
                 <span class="oi oi-chevron-right sidebar-chevron"></span>
             </button>
             <div class="sidebar-children">
@@ -69,22 +110,6 @@
                 <a href="istasyonhareketdetaylar-Istasyon" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Hareket Det. (İstasyon)</a>
             </div>
         </div>
-
-        @if (!PersonelManager.Istasyon.Trim().IsNullOrEmpty()) {
-            <div class="sidebar-group @(IsOpen("istasyon") ? "open" : "")">
-                <button class="sidebar-link sidebar-toggle" @onclick='() => ToggleGroup("istasyon")'>
-                    <span class="oi oi-monitor"></span>
-                    <span>İstasyon</span>
-                    <span class="oi oi-chevron-right sidebar-chevron"></span>
-                </button>
-                <div class="sidebar-children">
-                    <a href="aktifislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Aktif İşlemler</a>
-                    <a href="durdurulanislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Durdurulan İşlemler</a>
-                    <a href="bekleyenislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Bekleyen İşlemler</a>
-                    <a href="bitenislemler" class="sidebar-link sidebar-child" @onclick="HandleNavClick">Biten İşlemler</a>
-                </div>
-            </div>
-        }
 
         <div class="sidebar-divider"></div>
 

@@ -40,6 +40,7 @@ builder.Services.AddDevExpressBlazor(options => {
 });
 
 builder.Services.AddBlazoredToast();
+builder.Services.AddSingleton<MyUI.Services.HelpService>();
 var conString = builder.Configuration.GetConnectionString("programconnection");
 
   

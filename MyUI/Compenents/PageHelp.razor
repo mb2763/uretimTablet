@@ -1,0 +1,103 @@
+@namespace MyUI.Compenents
+@implements IDisposable
+@inject MyUI.Services.HelpService Help
+@inject NavigationManager Nav
+
+<button class="pagehelp-fab" title="Bu sayfa hakkinda yardim" @onclick="Ac">?</button>
+
+@if (_acik)
+{
+    <div class="pagehelp-overlay" @onclick="Kapat">
+        <div class="pagehelp-modal" @onclick:stopPropagation="true">
+            <div class="pagehelp-head">
+                <span>@(_item != null && !string.IsNullOrWhiteSpace(_item.Baslik) ? _item.Baslik : "Yardim")</span>
+                <button class="pagehelp-x" @onclick="Kapat">&times;</button>
+            </div>
+            <div class="pagehelp-body">
+                @if (_item == null)
+                {
+                    <p>Bu sayfa icin yardim icerigi bulunamadi.</p>
+                    <p class="pagehelp-route">Route: <code>@_route</code></p>
+                }
+                else
+                {
+                    @if (!string.IsNullOrWhiteSpace(_item.Amac))
+                    {
+                        <section><h4>Ne ise yarar</h4><p>@_item.Amac</p></section>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_item.Onkosul))
+                    {
+                        <section><h4>Once ne olmali</h4><p>@_item.Onkosul</p></section>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_item.Sonra))
+                    {
+                        <section><h4>Sonra ne olur</h4><p>@_item.Sonra</p></section>
+                    }
+                    @if (_item.Butonlar != null && _item.Butonlar.Length > 0)
+                    {
+                        <section>
+                            <h4>Butonlar &amp; kisayollar</h4>
+                            <ul>
+                                @foreach (var b in _item.Butonlar)
+                                {
+                                    <li>@b</li>
+                                }
+                            </ul>
+                        </section>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_item.Istasyon))
+                    {
+                        <section><h4>Istasyon sirasiyla iliskisi</h4><p>@_item.Istasyon</p></section>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(_item.Notlar))
+                    {
+                        <section><h4>Notlar</h4><p>@_item.Notlar</p></section>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private bool _acik;
+    private string _route = "";
+    private MyUI.Services.HelpItem _item;
+
+    protected override void OnInitialized()
+    {
+        Nav.LocationChanged += OnLoc;
+    }
+
+    private void OnLoc(object sender, LocationChangedEventArgs e)
+    {
+        if (_acik)
+        {
+            Yukle();
+            InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private void Ac()
+    {
+        Yukle();
+        _acik = true;
+    }
+
+    private void Kapat()
+    {
+        _acik = false;
+    }
+
+    private void Yukle()
+    {
+        var path = new Uri(Nav.Uri).AbsolutePath;
+        _route = string.IsNullOrEmpty(path) ? "/" : path.ToLowerInvariant();
+        _item = Help.Get(_route);
+    }
+
+    public void Dispose()
+    {
+        Nav.LocationChanged -= OnLoc;
+    }
+}
